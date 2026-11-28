@@ -42,34 +42,30 @@ Each provider sets a `kind` class attribute from `ProviderKind`. The GUI groups 
 
 ## Adding a Gateway
 
-Gateways are defined as data rather than code. Each gateway is a module in `PySubtrans/Providers/Gateways/` containing a `GatewayDefinition` and a subclass that sets it:
+Gateways using an OpenAI-compatible chat API can usually be added with a definition. `GatewayProvider` supplies the settings, model discovery, and client.
 
-```python
-EXAMPLE = GatewayDefinition(name="Example", ...)
+1. Copy an existing gateway module from `PySubtrans/Providers/Gateways/`. Define its name, API endpoint, default model, environment prefix, description, and `ModelCatalogue`. Set the definition on a `GatewayProvider` subclass.
+    ```python
+    EXAMPLE = GatewayDefinition(name="Example", ...)
 
-class ExampleProvider(GatewayProvider):
-    definition = EXAMPLE
-```
+    class ExampleProvider(GatewayProvider):
+        definition = EXAMPLE
+    ```
 
-Import the module in `PySubtrans/Providers/Gateways/__init__.py` so it is registered at startup.
+2. Provide links to the homepage, model list, privacy policy, and terms in the definition. Reviewers must check that each link works and leads to the stated information.
+3. Import the module in `PySubtrans/Providers/Gateways/__init__.py` and add a section to the readme.
+4. Test the integration against the live service and report the results in the pull request:
+   - The model list loads with an API key and excludes unsuitable models.
+   - A short subtitle file translates with the default model and one other, with streaming both on and off.
+   - The command line works with the `<ENV_PREFIX>_API_KEY` environment variable.
 
-`GatewayProvider` takes the provider name, default model, settings and `<ENV_PREFIX>_*` environment defaults from the definition. It handles fetching the model list, the provider options, and client creation.
+Never post an API key in a pull request or issue. The shared tests in `tests/IntegrationTests/test_GatewayProvider.py` cover registered gateways; add tests for any catalogue parsing that needs custom code.
 
-The definition's `ModelCatalogue` describes the model list and parses it: its path and whether it needs the API key, where the list and model IDs are found, how models are grouped into families, and which entries to filter out. A gateway whose catalogue cannot be described this way can override `GatewayProvider._parse_catalogue`.
+### Model catalogues
 
-`protocol` selects the request protocol. `GatewayProtocol.ChatCompletions` is the only one so far. A gateway that needs another protocol adds a `GatewayProtocol` member and a matching case in `GatewayProvider._create_client`, rather than a new provider class.
+`ModelCatalogue` describes where to fetch the model list, how to group models, and which entries to include. Use `required_fields` to match exact values, or `required_any_fields` to accept one of several exact values for a field. Both filters apply when specified. See the existing gateway definitions for examples.
 
-Each gateway submission must provide `homepage_url`, `models_url`, `privacy_url`, and `terms_url` in its definition. Reviewers must verify that each link works and leads to the stated information before merging. The shared information template displays these links even before an API key is configured. Existing gateways with an unverified link show it as unavailable until it can be confirmed.
-
-Then add a readme section. The shared gateway tests in `tests/IntegrationTests/test_GatewayProvider.py` cover every registered gateway; add a test there only for catalogue parsing the definition cannot describe.
-
-A gateway is only merged once it has been tested against the live service. The maintainers usually don't have an account with each gateway, so the contributor tests it and reports in the pull request that:
-
-- the model list loads with an API key, and unsuitable models are filtered out
-- a short subtitle file translates with the default model and one other, with streaming on and off
-- the command line works with the `<ENV_PREFIX>_API_KEY` environment variable
-
-Never post an API key in a pull request or issue.
+If a catalogue cannot be described by a definition, override `GatewayProvider._parse_catalogue`. For a protocol other than chat completions, add a `GatewayProtocol` member and a matching case in `GatewayProvider._create_client`.
 
 ## Adding a Provider
 

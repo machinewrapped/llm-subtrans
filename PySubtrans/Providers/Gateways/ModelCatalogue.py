@@ -26,6 +26,7 @@ class ModelCatalogue:
     requires_auth : bool = True                     # Send the API key when listing models
     query : Mapping[str, str|int] = field(default_factory=dict)
     required_fields : Mapping[str, Any] = field(default_factory=dict)   # Entries must match all of these values
+    required_any_fields : Mapping[str, tuple[Any, ...]] = field(default_factory=dict)  # Each field must match one of its values
     excluded_prefixes : tuple[str, ...] = ()        # Skip models whose name (after any vendor prefix) starts with one of these
     excluded_patterns : tuple[str, ...] = ()        # Skip models whose name (after any vendor prefix) matches one of these regular expressions
 
@@ -51,6 +52,9 @@ class ModelCatalogue:
             model_id = model_id.strip()
 
             if any(entry.get(key) != value for key, value in self.required_fields.items()):
+                continue
+
+            if any(key not in entry or entry[key] not in values for key, values in self.required_any_fields.items()):
                 continue
 
             # Match the model name, so 'vendor/veo-3' is excluded by 'veo' whatever the family source

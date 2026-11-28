@@ -1,14 +1,14 @@
 # LLM-Subtrans
 LLM-Subtrans is an open source subtitle translator that uses LLMs as a translation service. It can translate subtitles between any language pairs supported by the language model.
 
-Supports multiple subtitle formats through a pluggable system (currently `.srt`, `.ssa`/`.ass` and `.vtt`).
+Supports multiple subtitle formats through a pluggable system (`.srt`, `.ssa`/`.ass` and `.vtt`).
 
-Provides transcription from video files and audio tracks, with speaker identification to improve translation accuracy, on supported models.
+Supports transcription from video files and audio tracks, with speaker identification to improve translation accuracy (with supported models).
 
-**Note:** Subtitles and audio clips are sent to the provider's servers, so their privacy policy applies.
+When you use a hosted service, LLM-Subtrans sends subtitle text or audio clips to that provider. To translate without sending subtitle text to a hosted service, run the model locally with [Custom Server](#custom-server).
 
 ## Installation
-For most users the packaged release is the easiest way to use the program. Download a package from [the releases page](https://github.com/machinewrapped/llm-subtrans/releases), unzip to a folder and run `gui-subtrans`. You will be prompted for some basic settings on first run.
+For most users the packaged release is the easiest way to use the program. Download a package from [the releases page](https://github.com/machinewrapped/llm-subtrans/releases), unzip to a folder and run `gui-subtrans`. You will be prompted for some basic setup on first run.
 
 If you want to use the command line tools, modify the code or just prefer to have more control over the setup you will need to [install from source](#installing-from-source).
 
@@ -23,134 +23,76 @@ Prebuilt Linux packages are not provided so you will need to [install from sourc
 
 ## Translation Providers
 
-### Model providers
+Most hosted providers require an API key for that specific service. Use the [provider configuration guide](docs/translation-providers.md#choose-a-provider) to find where to get a key and how to set up your provider in the GUI or on the command line.
 
-#### Google Gemini
-https://ai.google.dev/terms
+### OpenRouter
+[API terms](https://openrouter.ai/terms) · [Privacy policy](https://openrouter.ai/privacy) · [Setup](docs/translation-providers.md#openrouter)
 
-Gemini Flash is probably the leading model for translation speed and fluency, despite some censorship.
+OpenRouter is the default provider, based in New York, and requires an OpenRouter API key. You can pick from its [model catalogue](https://openrouter.ai/models) or let OpenRouter choose a model.
 
-You will need a Google Gemini API key from https://ai.google.dev/ or from a project created on https://console.cloud.google.com/. You must ensure that Generative AI is enabled for the api key and project.
+### Google Gemini
+[API terms](https://aistudio.google.com/docs/terms) · [Setup](docs/translation-providers.md#google-gemini)
 
-Unfortunately Gemini will refuse to translate content that contains certain words or phrases, even with minimal safety settings. If you hit this you will need to use another provider for the batch.
+[Gemini Flash models](https://aistudio.google.com/docs/models) have historically been the fastest and most fluent for subtitle translation, but Gemini’s safety filters are aggressive, so some subtitles may need to be translated with another provider.
 
-#### OpenAI
-https://openai.com/policies/privacy-policy
+### OpenAI
+[API terms](https://openai.com/policies/services-agreement/) · [Privacy policy](https://openai.com/policies/privacy-policy/) · [Setup](docs/translation-providers.md#openai)
 
-You will need an OpenAI API key from https://platform.openai.com/account/api-keys to use OpenAI's GPT models.
+[OpenAI models](https://developers.openai.com/api/docs/models) can translate using an API key or a ChatGPT plan.
 
-Alternatively, if you have an eligible ChatGPT plan you can tick **Use ChatGPT plan** in the provider settings and sign in with ChatGPT, so translation requests use your plan's usage allowance instead of a separately billed API key. Sign-in opens in your web browser. Usage is subject to your plan's limits, which you can manage in your [ChatGPT settings](https://chatgpt.com/settings/usage). This uses OpenAI's [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source), which is currently in preview. It only covers translation: transcription with OpenAI still needs an API key.
+If you have an eligible ChatGPT plan, you can [sign in through the OpenAI provider](docs/translation-providers.md#openai). Transcription is not supported.
 
-You can use the custom api_base parameter to access a custom OpenAI instance (or any other OpenAI-compatible endpoint, though the Custom Server option gives you more control).
+### DeepSeek
+[API terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) · [Setup](docs/translation-providers.md#deepseek)
 
-You can use an **OpenAI Azure** installation as a translation provider, but this is only advisable if you know what you're doing - in which case hopefully it will be clear how to configure the Azure provider settings.
+DeepSeek is a [low-cost option](https://api-docs.deepseek.com/quick_start/pricing/), and can bring useful knowledge of idiomatic usage for Chinese translations in particular.
 
-#### DeepSeek
-https://platform.deepseek.com/downloads/DeepSeek%20Open%20Platform%20Terms%20of%20Service.html
+### Anthropic
+[API terms](https://www.anthropic.com/legal/commercial-terms) · [Setup](docs/translation-providers.md#anthropic)
 
-You will need a DeepSeek API key from https://platform.deepseek.com/api_keys to use this provider.
+[Claude](https://platform.claude.com/docs/en/models/overview) is relatively expensive for subtitle translation. Anthropic’s [rate limits](https://platform.claude.com/docs/en/api/rate-limits) vary by usage tier and can slow down large jobs.
 
-- **API Base**: You can optionally specify a custom URL, e.g. if you are hosting your own DeepSeek instance.
+### Mistral
+[API terms](https://legal.mistral.ai/terms/commercial-terms-of-service/) · [Setup](docs/translation-providers.md#mistral)
 
-DeepSeek is quite simple to set up and offers reasonable performance at a very low price, though translation does not seem to be its strongest point.
-
-#### Anthropic
-https://support.anthropic.com/en/collections/4078534-privacy-legal
-
-You will need an Anthropic API key from https://console.anthropic.com/settings/keys to use Claude as a provider. Translation is not Claude's strongest suit, and the API is expensive compared to others.
-
-The API has strict [rate limits](https://docs.anthropic.com/claude/reference/rate-limits) based on your credit tier, both on requests per minutes and tokens per day.
-
-#### Mistral
-https://mistral.ai/terms/
-
-You will need a Mistral API key from https://console.mistral.ai/api-keys/ to use this provider.
-
-- **Server URL**: If you are using a custom deployment of the Mistral API, you can specify the server URL using the `--server_url` argument.
-- **Model**: `mistral-large-latest` is recommended for translation. Smaller models tend to perform poorly and may not follow the system instructions well.
+Mistral is a European model provider, based in France. Smaller Mistral models have historically tended to follow translation instructions less reliably.
 
 ### Gateways and routers
 
-Gateways route requests to models from many different makers, so one API key gives access to all of them.
+Hosted gateways give you access to models from multiple vendors with a single API key. The available models and prices vary by gateway.
 
-#### OpenRouter
-https://openrouter.ai/privacy
+- [API Route](https://www.api-route.com/docs/quickstart) is run by an independent developer.
+- [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
+- [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
+- [LiteLLM](docs/translation-providers.md#litellm) is an optional integration.
+- [Opper](https://opper.ai/) is based in Sweden. Its platform runs in Stockholm, and EU-hosted models keep inference in the EU.
+- [Requesty](https://www.requesty.ai/) is based in the UK, with its infrastructure hosted in Frankfurt.
+- [Runcrate](https://runcrate.ai/) is based in the US and serves open-weight models.
+- [UberLLM](https://uberllm.dev/models) uses prepaid credits.
 
-[OpenRouter](https://openrouter.ai/) is a service which aggregates [models](https://openrouter.ai/models) from a wide range of providers. You will need an [OpenRouter API Key](https://openrouter.ai/settings/keys) to use the service, and a credit balance (though some quite capable models are provided free of charge).
+### Custom Server
 
-You can choose to let OpenRouter select the model automatically (the "Use Default Model" setting in the GUI or `--auto` on the command line) or you can specify a specific model.
+Use Custom Server to translate with a model on your own machine or connect to a remote server that exposes an OpenAI-compatible API. When the server and model run locally, subtitle content stays on your machine.
 
-#### Requesty
-https://www.requesty.ai/privacy
+For a local [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) server, start the server with your model loaded and select **Custom Server**. Supply a model ID or API key if the server requires one.
 
-[Requesty](https://www.requesty.ai) is an OpenAI-compatible gateway which provides access to models from many different providers. You will need a Requesty API key to use the service (the app will look for REQUESTY_API_KEY in the environment if this is not provided).
+Enter `http://localhost:1234` as the server address and `/v1/chat/completions` as the endpoint. Enable **Supports Conversation** for that endpoint.
 
-Models are named provider/model, e.g. `openai/gpt-4o-mini` or `anthropic/claude-sonnet-4-5`.
+For legacy text completions, use the endpoint your server provides, such as `/v1/completions`, and turn off **Supports Conversation**. Text completions use non-streaming responses.
 
-#### Opper
-https://opper.ai/privacy
-
-[Opper](https://opper.ai) is an EU-hosted AI gateway with an OpenAI-compatible API, which provides access to models from many different providers. You will need an [Opper API key](https://platform.opper.ai) to use the service (the app will look for OPPER_API_KEY in the environment if this is not provided).
-
-Models use pool names without a vendor prefix, e.g. `gemini-3.8-flash` or `claude-sonnet-4-6`, and are grouped by model maker.
-
-#### API Route
-
-[API Route](https://www.api-route.com) is a paid OpenAI-compatible gateway. Select **API Route** in the translation provider settings and enter a key from the [API keys page](https://www.api-route.com/api-keys). The authenticated catalogue supplies chat model IDs without rewriting them; image and video generation models are excluded.
-
-The default translator is `gpt-6.1-sol`. Select another chat model available to your account if needed. Streaming uses the existing OpenAI-compatible translation client.
-
-Environment configuration: `API_ROUTE_API_KEY`, `API_ROUTE_MODEL`, `API_ROUTE_STREAM_RESPONSES`, and optional `API_ROUTE_SERVER_ADDRESS` (default `https://global.api-route.com/`; use the host root, without `/v1`). GUI/project values take precedence over environment defaults.
-
-See the [quickstart](https://www.api-route.com/docs/quickstart) and [pricing](https://www.api-route.com/pricing).
-
-#### DemonRoute
-https://demonroute.com/privacy
-
-[DemonRoute](https://demonroute.com) is a prepaid OpenAI-compatible gateway for open-weight models, including community fine-tunes. You will need a [DemonRoute API key](https://demonroute.com/login) and a credit balance to use the service (the app will look for DEMONROUTE_API_KEY in the environment if this is not provided).
-
-Models are named family/model and grouped by family, e.g. `openai/gpt-oss-120b`, which is selected by default.
-
-#### Atlas Cloud
-https://www.atlascloud.ai/privacy
-
-[Atlas Cloud](https://www.atlascloud.ai/) provides an OpenAI-compatible API for models from multiple providers. You will need an [Atlas Cloud API key](https://www.atlascloud.ai/console/api-keys) and sufficient account credit to use the service (the app will look for ATLASCLOUD_API_KEY in the environment if this is not provided).
-
-Models are named provider/model and grouped by provider, e.g. `openai/gpt-6-luna`, which is selected by default. Image generation models are excluded.
-
-#### Runcrate
-https://runcrate.ai/privacy
-
-[Runcrate](https://runcrate.ai) serves open-weight models through an OpenAI-compatible API. You will need a [Runcrate API key](https://runcrate.ai/dashboard/api-keys) and sufficient account credit to use the service (the app will look for RUNCRATE_API_KEY in the environment if this is not provided).
-
-Models are named maker/model and grouped by maker, e.g. `deepseek-ai/DeepSeek-V4.1-Flash`, which is selected by default. Speech, embedding, image and moderation models are excluded.
-
-#### UberLLM
-https://uberllm.dev/privacy
-
-[UberLLM](https://uberllm.dev) provides an OpenAI-compatible API for models from many providers, with prepaid pay-as-you-go credit. You will need an [UberLLM API key](https://uberllm.dev/signup) and sufficient account credit to use the service (the app will look for UBERLLM_API_KEY in the environment if this is not provided). Current per-model prices are listed on the [models page](https://uberllm.dev/models).
-
-Models are named provider/model and grouped by provider, e.g. `deepseek/deepseek-v4.1-flash`, which is selected by default. Unavailable models and safety classifiers are excluded.
+If your model expects a specific prompt format, edit the prompt template and keep `{prompt}` where the subtitle batch should go. Small, heavily quantized models can produce weaker translations or fail to follow the expected subtitle response format. The [Custom Server configuration guide](docs/translation-providers.md#custom-server) includes a command-line example.
 
 ### Cloud platforms
 
+Azure and Bedrock probably only make sense if you already have access to models through those platforms. A direct model provider or a gateway requires much less setup.
+
+#### OpenAI Azure
+
+Use Azure if you already have an OpenAI model deployed there or your organization requires it. You’ll need the resource URL, deployment name, API version, and an API key for that resource. See the [Azure setup guide](docs/translation-providers.md#openai-azure) for the corresponding settings.
+
 #### Amazon Bedrock
-https://aws.amazon.com/service-terms/
 
-**Bedrock is not recommended for most users**: The setup process is complex, requiring AWS credentials, proper IAM permissions, and region configuration. Additionally, not all models on Bedrock support translation tasks or offer reliable results. Bedrock support will not be included in packaged releases - if you can handle setting up AWS, you can handle installing llm-subtrans [from source](#installing-from-source).
-
-To use Bedrock, you must:
-  1. Create an **IAM user** or **role** with appropriate permissions (e.g., `bedrock:InvokeModel`, `bedrock:ListFoundationModels`).
-  2. Ensure the model you wish to use is accessible in your selected AWS region and [enabled for the IAM user](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access-modify.html).
-
-### Custom
-
-#### Custom Server
-LLM-Subtrans can interface directly with any server that supports an OpenAI compatible API, including locally hosted models e.g. [LM Studio](https://lmstudio.ai/).
-
-You should not expect particularly good results from local models. LLMs derive much of their power from their size, so the small, quantized models you can run on a consumer GPU are likely to produce weak translations, or fail to generate valid responses.
-
-Chat and completion endpoints are supported - configure the settings and endpoint based on the model the server is running. The prompt template can be edited if you are using a model that requires a particular format - make sure to include at least the {prompt} tag in the template, as this is where the subtitles that need translating in each batch will be inserted.
+Bedrock is worth considering if you already have model access in AWS. You’ll need AWS credentials with IAM permission to invoke the model and access to a model that supports the Converse API in your chosen region. The [Bedrock setup guide](docs/translation-providers.md#amazon-bedrock) lists the required permissions and settings. Packaged builds do **not** ship with Bedrock support. Install from source with the `bedrock` extra.
 
 ## Transcription
 LLM-Subtrans can transcribe audio and video files (mp4, mkv, mp3, wav, ...), which can then be translated with the normal workflow. This can produce better results than a text-only translation flow, with more accurate timings and speaker identification (depending on the provider).
@@ -201,33 +143,7 @@ During the installing process, you can choose to input an API key for each selec
 ### Manual configuration
 **If you ran an install script you can skip the remaining steps. Continue reading _only_ if you want to configure the environment manually instead.**
 
-1. Create a new file named .env in the root directory of the project. Add any required settings for your chosen provider to the .env file like this:
-    ```sh
-    OPENROUTER_API_KEY=<your_openrouter_api_key>
-    OPENAI_API_KEY=<your_openai_api_key>
-    GEMINI_API_KEY=<your_gemini_api_key>
-    AZURE_API_KEY=<your_azure_api_key>
-    CLAUDE_API_KEY=<your_claude_api_key>
-    ```
-
-    If you are using Azure:
-
-    ```sh
-    AZURE_API_BASE=<your api_base, such as https://something.openai.azure.com>
-    AZURE_DEPLOYMENT_NAME=<deployment_name>
-    ```
-
-    If you are using Bedrock:
-    ```sh
-    AWS_ACCESS_KEY_ID=your-access-key-id
-    AWS_SECRET_ACCESS_KEY=your-secret-access-key
-    AWS_REGION=your-region
-    ```
-
-    For OpenAI reasoning models you can set the reasoning effort (default is low):
-    ```sh
-    OPENAI_REASONING_EFFORT=low/medium/high
-    ```
+1. Create a `.env` file in the project root and add the settings for your chosen provider. See the [translation provider configuration guide](docs/translation-providers.md) for the variable names and API key links.
 
 2. Create a virtual environment for the project by running the following command in the root folder to create a local environment for the Python interpreter (optional, but highly recommended to avoid dependency conflicts with other Python applications):
 
@@ -283,14 +199,14 @@ After installation, launch the GUI with the `gui-subtrans` command or shell scri
 See the project wiki for further details on how to use the program.
 
 ### Command Line
-LLM-Subtrans can be used as a console command or shell script. The install scripts create a cmd or sh file in the project root for each provider, which will take care of activating the virtual environment and calling the corresponding translation script.
+LLM-Subtrans can be used as a console command or shell script. The install scripts create a cmd or sh file in the project root for each provider you select, which will take care of activating the virtual environment and calling the corresponding translation script.
 
 ```sh
 # Use OpenRouter with automatic model selection
 llm-subtrans --auto -l <language> <path_to_subtitle_file>
 
 # Use OpenRouter with a specific model
-llm-subtrans --model google/gemini-2.5-flash -l <language> <path_to_subtitle_file>
+llm-subtrans --model google/gemini-4-hydrogen -l <language> <path_to_subtitle_file>
 
 # Convert format while translating (ASS to SRT in this example)
 llm-subtrans -l <language> -o output.srt input.ass
@@ -299,18 +215,18 @@ llm-subtrans -l <language> -o output.srt input.ass
 llm-subtrans -s <server_address> -e <endpoint> -k <api_key> -l <language> <path_to_subtitle_file>
 
 # Use specific providers
-gpt-subtrans --model gpt-5-mini --target-language <target_language> <path_to_subtitle_file>
-gemini-subtrans --model gemini-2.5-flash-latest --target-language <target_language> <path_to_subtitle_file>
-claude-subtrans --model claude-3-5-haiku-latest --target-language <target_language> <path_to_subtitle_file>
+gpt-subtrans --model gpt-6-luna --target-language <target_language> <path_to_subtitle_file>
+gemini-subtrans --model gemini-4-hydrogen --target-language <target_language> <path_to_subtitle_file>
+claude-subtrans --model claude-haiku-5-5 --target-language <target_language> <path_to_subtitle_file>
 
 # List supported subtitle formats
 llm-subtrans --list-formats
 
-# Batch process files in a folder tree (activate the virtual environment first)
-python scripts/batch-translate.py ./subtitles ./translated --provider openai --model gpt-5-mini --apikey sk-... --language Spanish
+# Batch process files in a folder tree
+batch-translate ./subtitles ./translated --provider OpenAI --model gpt-6-luna --apikey sk-... --language Spanish
 
 # Any provider can be selected by name, including gateways such as Requesty or Atlas Cloud
-python scripts/batch-translate.py ./subtitles ./translated --provider "Atlas Cloud" --model openai/gpt-6-luna --language Spanish
+batch-translate ./subtitles ./translated --provider "Atlas Cloud" --model openai/gpt-6-luna --language Spanish
 ```
 
 The output format is inferred from file extensions. To convert between formats, provide an output path with the desired extension.
@@ -472,110 +388,8 @@ Default values for many settings can be set in the .env file, using a NAME_IN_CA
   Subtitles will be loaded and batched and the translation flow will run, but no calls to the translator will be made. Only useful for debug.
 
 ### Provider-specific arguments
-Some additional arguments are available for specific providers.
 
-#### OpenRouter
-- `-k`, `--apikey`:
-  Your [OpenRouter API Key](https://openrouter.ai/settings/keys) (the app will look for OPENROUTER_API_KEY in the environment if this is not provided)
-
-- `--auto`
-  Automatically select the model to use (selection criteria can be configured in the [OpenRouter Dashboard](https://openrouter.ai/settings/preferences))
-
-#### OpenAI
-- `-k`, `--apikey`:
-  Your [OpenAI API Key](https://platform.openai.com/account/api-keys) (the app will look for OPENAI_API_KEY in the environment if this is not provided)
-
-- `-b`, `--apibase`:
-  API base URL if you are using a custom instance. if it is not set, the default URL will be used.
-
-- `-httpx`:
-  Use the [HTTPX library](https://github.com/projectdiscovery/httpx) for requests (only supported if apibase is specified)
-
-- `-m`, `--model`:
-  Specify the [AI model](https://platform.openai.com/docs/models) to use for translation
-
-- `--chatgpt`:
-  Translate using your ChatGPT plan instead of an API key. If you are not signed in, a browser opens to sign in with ChatGPT. The models available depend on your plan, so you may need to specify one with `--model`.
-
-#### Gemini
-- `-k`, `--apikey`:
-  Your [Google Gemini API Key](https://aistudio.google.com/app/apikey). (the app will look for GEMINI_API_KEY in the environment if this is not provided)
-
-- `-m`, `--model`:
-  Specify the [AI model](https://ai.google.dev/models/gemini) to use for translation
-
-#### Claude
-- `-k`, `--apikey`:
-  Your [Anthropic API Key](https://console.anthropic.com/settings/keys). (the app will look for ANTHROPIC_API_KEY in the environment if this is not provided)
-
-- `-m`, `--model`:
-  Specify the [AI model](https://docs.anthropic.com/claude/docs/models-overview#model-comparison) to use for translation. This should be the full model name, e.g. `claude-3-haiku-20240307`
-
-#### DeepSeek
-  - `-k`, `--apikey`:
-  Your [DeepSeek API Key](https://platform.deepseek.com/api_keys). (the app will look for DEEPSEEK_API_KEY in the environment if this is not provided)
-
-- `-b`, `--apibase`:
-  Base URL if you are using a custom deployment of DeepSeek. if it is not set, the official URL will be used.
-
-- `-m`, `--model`:
-  Specify the [model](https://api-docs.deepseek.com/quick_start/pricing) to use for translation. **deepseek-chat** is probably the only sensible choice (and default).
-
-#### Mistral AI
-  - `-k`, `--apikey`:
-  Your [Mistral API Key](https://console.mistral.ai/api-keys/). (the app will look for MISTRAL_API_KEY in the environment if this is not provided)
-
-- `--server_url`:
-  URL if you are using a custom deployment of Mistral. if unset, the official URL will be used.
-
-- `-m`, `--model`:
-  Specify the [model](https://docs.mistral.ai/getting-started/models/models_overview/) to use for translation. **mistral-large-latest** is recommended, the small models are not very reliable.
-
-#### OpenAI Azure
-- `--deploymentname`:
-  Azure deployment name
-
-- `-k`, `--apikey`:
-  API key [for your deployment](https://learn.microsoft.com/en-us/azure/ai-services/openai/).
-
-- `-b`, `--apibase`:
-  API backend base address.
-
-- `-a`, `--apiversion`:
-  Azure API version.
-
-#### Amazon Bedrock
-- `-k`, `--accesskey`:
-  Your [AWS Access Key ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). Not required if it is set in the `.env` file.
-
-- `-s`, `--secretkey`:
-  Your [AWS Secret Access Key](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html). Not required if it is set in the `.env` file.
-
-- `-r`, `--region`:
-  AWS Region where Bedrock is available. You can check the list of regions [here](https://aws.amazon.com/about-aws/global-infrastructure/regions_az/). For example: `us-east-1` or `eu-west-1`.
-
-- `-m`, `--model`:
-  The ID of the [Bedrock model](https://docs.aws.amazon.com/bedrock/latest/userguide/foundation-models.html) to use for translation. Examples include `amazon.titan-text-lite-v1` or `amazon.titan-text-express-v1`.
-
-#### Custom Server specific arguments
-- `-s`, `--server`:
-  The address the server is running on, including port (e.g. http://localhost:1234). Should be provided by the server
-
-- `-e`, `--endpoint`:
-  The API function to call on the server, e.g. `/v1/completions`. Choose an appropriate endpoint for the model running on the server.
-
-- `-k`, `--apikey`:
-  API key if required (local servers shouldn't need an api key)
-
-- `-m`, `--model`:
-  The model to use for translation if required (for local servers this is probably determined by the server)
-
-- `--chat`:
-  Specify this argument if the endpoint expects requests in a conversation format - otherwise it is assumed to be a completion endpoint.
-
-- `--systemmessages`:
-  If using a conversation endpoint, translation instructions will be sent as the "system" user if this flag is specified.
-
+See the [provider configuration guide](docs/translation-providers.md#choose-a-provider) for translation provider flags.
 
 ## Proxy Support
 

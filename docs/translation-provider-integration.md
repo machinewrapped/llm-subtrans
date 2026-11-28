@@ -58,6 +58,9 @@ Gateways using an OpenAI-compatible chat API can usually be added with a definit
    - The model list loads with an API key and excludes unsuitable models.
    - A short subtitle file translates with the default model and one other, with streaming both on and off.
    - The command line works with the `<ENV_PREFIX>_API_KEY` environment variable.
+     ```sh
+     llm-subtrans --gateway "Example" --model "provider/model" -l Spanish input.srt
+     ```
 
 Never post an API key in a pull request or issue. The shared tests in `tests/IntegrationTests/test_GatewayProvider.py` cover registered gateways; add tests for any catalogue parsing that needs custom code.
 

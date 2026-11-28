@@ -21,6 +21,7 @@ from PySubtrans.Substitutions import Substitutions
 from PySubtrans.SubtitleFormatRegistry import SubtitleFormatRegistry
 from PySubtrans.SubtitleProject import SubtitleProject
 from PySubtrans.Subtitles import Subtitles
+from PySubtrans.TranslationProvider import ProviderKind, TranslationProvider
 
 # The GUI and CLIs keep their settings, instructions and sign-ins in the LLM-Subtrans config directory
 LLM_SUBTRANS_CONFIG_DIR : str = appdirs.user_config_dir("LLMSubtrans", "MachineWrapped", roaming=True)
@@ -294,6 +295,21 @@ def GetOriginalTextPlacement(args : Namespace) -> OriginalTextPlacement|None:
         return OriginalTextPlacement.TranslationAboveOriginal
 
     return None
+
+def ResolveGatewayProvider(name : str) -> str:
+    """
+    Return the registered name of the gateway provider matching `name` (case-insensitive).
+    Raises ValueError if there is no such gateway.
+    """
+    gateways = { provider_name.casefold() : provider_name
+                 for provider_name, provider in TranslationProvider.get_providers().items()
+                 if provider.kind == ProviderKind.Gateway }
+
+    registered_name = gateways.get(name.strip().casefold())
+    if not registered_name:
+        raise ValueError(_("Unknown gateway '{name}'. Available gateways: {gateways}").format(name=name, gateways=", ".join(sorted(gateways.values()))))
+
+    return registered_name
 
 def CreateOptions(args: Namespace, provider: str, **kwargs) -> Options:
     """ Create options with additional arguments """

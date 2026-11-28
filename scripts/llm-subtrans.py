@@ -3,34 +3,53 @@ import logging
 from check_imports import check_required_imports
 check_required_imports(['PySubtrans'])
 
+from PySubtrans.Helpers.Localization import _
 from scripts.subtrans_common import (
     InitLogger,
     CreateArgParser,
     CreateOptions,
     CreateProject,
+    ResolveGatewayProvider,
     TranslateProject,
 )
 
 
 
 # Parse command line arguments
-parser = CreateArgParser("Translates subtitles using OpenRouter or a custom AI model server")
-parser.add_argument('-s', '--server', type=str, default=None, help="Address of the server including port (e.g. http://localhost:1234). If not specified, uses OpenRouter")
+parser = CreateArgParser("Translates subtitles using OpenRouter, another gateway or a custom AI model server")
+parser.add_argument('-s', '--server', type=str, default=None, help="Address of the server including port (e.g. http://localhost:1234). If neither --server nor --gateway is specified, uses OpenRouter")
+parser.add_argument('-g', '--gateway', type=str, default=None, help="Name of a gateway provider to use instead of OpenRouter (e.g. \"Requesty\" or \"Atlas Cloud\"). Uses the gateway's own model and API key settings, including its <PREFIX>_API_KEY environment variable")
 parser.add_argument('-e', '--endpoint', type=str, default=None, help="Endpoint to call on the server (e.g. /v1/completions)")
 parser.add_argument('-k', '--apikey', type=str, default=None, help="API Key (if required)")
 parser.add_argument('-m', '--model', type=str, default=None, help="Model to use if the server allows it to be specified")
-parser.add_argument('--auto', action='store_true', help="Use OpenRouter's automatic model selection")
+parser.add_argument('--auto', action='store_true', help="(OpenRouter only) Use OpenRouter's automatic model selection")
 parser.add_argument('--chat', action='store_true', help="Use chat format requests for the endpoint")
 parser.add_argument('--systemmessages', action='store_true', help="Indicates that the endpoint supports system messages in chat requests")
 args = parser.parse_args()
 
-# Determine provider based on whether server is specified
+# Determine provider: a named gateway, a custom server, or OpenRouter by default
 provider = "Custom Server" if args.server else "OpenRouter"
+
+if args.gateway:
+    if args.server:
+        parser.error(_("--gateway cannot be combined with --server"))
+
+    try:
+        provider = ResolveGatewayProvider(args.gateway)
+    except ValueError as e:
+        parser.error(str(e))
+
+    custom_server_args = [name for name, used in (('--endpoint', args.endpoint), ('--chat', args.chat), ('--systemmessages', args.systemmessages)) if used]
+    if custom_server_args:
+        parser.error(_("{options} only apply to a custom server, not --gateway").format(options=", ".join(custom_server_args)))
+
+    if args.auto and provider != "OpenRouter":
+        parser.error(_("--auto is only supported by the OpenRouter gateway"))
 
 logger_options = InitLogger("llm-subtrans", args.debug)
 
 try:
-    if provider == "OpenRouter":
+    if provider != "Custom Server":
         options = CreateOptions(
             args,
             provider,

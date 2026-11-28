@@ -292,6 +292,9 @@ llm-subtrans --auto -l <language> <path_to_subtitle_file>
 # Use OpenRouter with a specific model
 llm-subtrans --model google/gemini-2.5-flash -l <language> <path_to_subtitle_file>
 
+# Use any gateway by name, with its own model and API key settings (e.g. REQUESTY_API_KEY)
+llm-subtrans --gateway "Requesty" --model openai/gpt-6-luna -l <language> <path_to_subtitle_file>
+
 # Convert format while translating (ASS to SRT in this example)
 llm-subtrans -l <language> -o output.srt input.ass
 
@@ -309,7 +312,7 @@ llm-subtrans --list-formats
 # Batch process files in a folder tree (activate the virtual environment first)
 python scripts/batch-translate.py ./subtitles ./translated --provider openai --model gpt-5-mini --apikey sk-... --language Spanish
 
-# Any provider can be selected by name, including gateways such as Requesty or Atlas Cloud
+# Any provider can be selected by name in batch-translate, including gateways such as Requesty or Atlas Cloud
 python scripts/batch-translate.py ./subtitles ./translated --provider "Atlas Cloud" --model openai/gpt-6-luna --language Spanish
 ```
 

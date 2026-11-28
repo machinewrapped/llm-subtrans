@@ -57,10 +57,11 @@ Gateways using an OpenAI-compatible chat API can usually be added with a definit
 4. Test the integration against the live service and report the results in the pull request:
    - The model list loads with an API key and excludes unsuitable models.
    - A short subtitle file translates with the default model and one other, with streaming both on and off.
-   - The command line works with the `<ENV_PREFIX>_API_KEY` environment variable.
-     ```sh
-     llm-subtrans --gateway "Example" --model "provider/model" -l Spanish input.srt
-     ```
+5. Run a live translation with `llm-subtrans`, with the key supplied through the `<ENV_PREFIX>_API_KEY` environment variable. This is required for every gateway pull request.
+    ```sh
+    llm-subtrans --gateway "Example" --model "provider/model" -l Spanish input.srt
+    ```
+    Include the console output in the pull request, showing the server and model used, the batch progress lines and the final translation status.
 
 Never post an API key in a pull request or issue. The shared tests in `tests/IntegrationTests/test_GatewayProvider.py` cover registered gateways; add tests for any catalogue parsing that needs custom code.
 

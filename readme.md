@@ -125,6 +125,13 @@ https://runcrate.ai/privacy
 
 Models are named maker/model and grouped by maker, e.g. `deepseek-ai/DeepSeek-V4.1-Flash`, which is selected by default. Speech, embedding, image and moderation models are excluded.
 
+#### LLMTR
+https://llmtr.com/privacy
+
+[LLMTR](https://llmtr.com) is a prepaid OpenAI-compatible gateway to models from many providers. You will need an [LLMTR API key](https://llmtr.com/dashboard/keys) and sufficient account credit to use the service (the app will look for LLMTR_API_KEY in the environment if this is not provided). The public model list is at [llmtr.com/v1/models](https://llmtr.com/v1/models).
+
+Models are named provider/model and grouped by provider, e.g. `qwen/qwen3.8-flash`, which is selected by default. Only models that support chat completions are listed, so image, video, audio, embedding and rerank models are excluded.
+
 #### UberLLM
 https://uberllm.dev/privacy
 

@@ -55,7 +55,7 @@ Import the module in `PySubtrans/Providers/Gateways/__init__.py` so it is regist
 
 `GatewayProvider` takes the provider name, default model, settings and `<ENV_PREFIX>_*` environment defaults from the definition. It handles fetching the model list, the provider options, and client creation.
 
-The definition's `ModelCatalogue` describes the model list and parses it: its path and whether it needs the API key, where the list and model IDs are found, how models are grouped into families, and which entries to filter out. A gateway whose catalogue cannot be described this way can override `GatewayProvider._parse_catalogue`.
+The definition's `ModelCatalogue` describes the model list and parses it: its path and whether it needs the API key, where the list and model IDs are found, how models are grouped into families, and which entries to filter out. `required_fields` matches exact values; `required_any_fields` accepts a tuple of alternative exact values for each field. Both filters apply when specified. A gateway whose catalogue cannot be described this way can override `GatewayProvider._parse_catalogue`.
 
 `protocol` selects the request protocol. `GatewayProtocol.ChatCompletions` is the only one so far. A gateway that needs another protocol adds a `GatewayProtocol` member and a matching case in `GatewayProvider._create_client`, rather than a new provider class.
 

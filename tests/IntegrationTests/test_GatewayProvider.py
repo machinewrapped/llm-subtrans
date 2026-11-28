@@ -113,6 +113,23 @@ class TestGatewayCatalogue(LoggedTestCase):
         self.assertLoggedEqual("one family named after the gateway", ["Example Gateway"], list(models_by_family.keys()))
         self.assertLoggedEqual("excluded models removed", ['gpt-6.1-sol'], all_models)
 
+    def test_required_any_fields_accepts_alternative_values(self) -> None:
+        catalogue = ModelCatalogue(
+            path='v1/models',
+            required_fields={'available': True},
+            required_any_fields={'supported_endpoints': (['/v1/chat/completions'], ['/v1/chat/completions', '/v1/responses'])},
+        )
+
+        _models_by_family, all_models = catalogue.Parse({'data': [
+            {'id': 'maker/chat', 'available': True, 'supported_endpoints': ['/v1/chat/completions']},
+            {'id': 'maker/both', 'available': True, 'supported_endpoints': ['/v1/chat/completions', '/v1/responses']},
+            {'id': 'maker/responses', 'available': True, 'supported_endpoints': ['/v1/responses']},
+            {'id': 'maker/missing', 'available': True},
+            {'id': 'maker/unavailable', 'available': False, 'supported_endpoints': ['/v1/chat/completions']},
+        ]}, "Example Gateway")
+
+        self.assertLoggedEqual("only available models with either endpoint list", ['maker/both', 'maker/chat'], all_models)
+
     def test_excluded_patterns_match_anywhere_in_name(self) -> None:
         catalogue = ModelCatalogue(path='v1/models', family_source=FamilySource.IdPrefix, excluded_patterns=(r'\bimage\b',))
 

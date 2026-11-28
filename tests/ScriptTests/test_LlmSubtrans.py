@@ -79,11 +79,8 @@ class TestLlmSubtransGateway(LlmSubtransScriptTestCase):
     def test_resolve_gateway_rejects_unknown_and_non_gateway(self):
         """Unknown names and providers that are not gateways are rejected."""
         with patch.object(TranslationProvider, 'get_providers', return_value=STUB_PROVIDERS):
-            with self.assertRaises(ValueError):
-                ResolveGatewayProvider("Nonexistent")
-
-            with self.assertRaises(ValueError):
-                ResolveGatewayProvider(StubDirect.name)
+            self.assertLoggedIsNone("unknown name", ResolveGatewayProvider("Nonexistent"))
+            self.assertLoggedIsNone("direct provider", ResolveGatewayProvider(StubDirect.name))
 
     def test_default_provider_is_openrouter(self):
         """Without --gateway or --server OpenRouter is used."""

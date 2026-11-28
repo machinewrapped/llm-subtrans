@@ -296,20 +296,18 @@ def GetOriginalTextPlacement(args : Namespace) -> OriginalTextPlacement|None:
 
     return None
 
-def ResolveGatewayProvider(name : str) -> str:
+def GetGatewayNames() -> list[str]:
+    """ Return the registered names of all gateway providers, sorted """
+    return sorted(provider_name for provider_name, provider in TranslationProvider.get_providers().items()
+                  if provider.kind == ProviderKind.Gateway)
+
+def ResolveGatewayProvider(name : str) -> str|None:
     """
     Return the registered name of the gateway provider matching `name` (case-insensitive).
-    Raises ValueError if there is no such gateway.
+    Returns None if there is no such gateway.
     """
-    gateways = { provider_name.casefold() : provider_name
-                 for provider_name, provider in TranslationProvider.get_providers().items()
-                 if provider.kind == ProviderKind.Gateway }
-
-    registered_name = gateways.get(name.strip().casefold())
-    if not registered_name:
-        raise ValueError(_("Unknown gateway '{name}'. Available gateways: {gateways}").format(name=name, gateways=", ".join(sorted(gateways.values()))))
-
-    return registered_name
+    gateways = { gateway_name.casefold() : gateway_name for gateway_name in GetGatewayNames() }
+    return gateways.get(name.strip().casefold())
 
 def CreateOptions(args: Namespace, provider: str, **kwargs) -> Options:
     """ Create options with additional arguments """

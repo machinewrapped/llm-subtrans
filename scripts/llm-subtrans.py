@@ -9,6 +9,7 @@ from scripts.subtrans_common import (
     CreateArgParser,
     CreateOptions,
     CreateProject,
+    GetGatewayNames,
     ResolveGatewayProvider,
     TranslateProject,
 )
@@ -34,14 +35,15 @@ if args.gateway:
     if args.server:
         parser.error(_("--gateway cannot be combined with --server"))
 
-    try:
-        provider = ResolveGatewayProvider(args.gateway)
-    except ValueError as e:
-        parser.error(str(e))
+    gateway = ResolveGatewayProvider(args.gateway)
+    if not gateway:
+        parser.error(_("Unknown gateway '{name}'. Available gateways: {gateways}").format(name=args.gateway, gateways=", ".join(GetGatewayNames())))
+
+    provider = gateway
 
     custom_server_args = [name for name, used in (('--endpoint', args.endpoint), ('--chat', args.chat), ('--systemmessages', args.systemmessages)) if used]
     if custom_server_args:
-        parser.error(_("{options} only apply to a custom server, not --gateway").format(options=", ".join(custom_server_args)))
+        parser.error(_("Custom Server options cannot be combined with --gateway: {options}").format(options=", ".join(custom_server_args)))
 
     if args.auto and provider != "OpenRouter":
         parser.error(_("--auto is only supported by the OpenRouter gateway"))

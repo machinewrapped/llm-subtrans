@@ -25,8 +25,7 @@ class TestLlmSubtransRegisteredGateways(test_LlmSubtrans.LlmSubtransScriptTestCa
 
     def test_direct_provider_is_not_a_gateway(self):
         """Direct providers are rejected by --gateway."""
-        with self.assertRaises(ValueError):
-            ResolveGatewayProvider("OpenAI")
+        self.assertLoggedIsNone("direct provider", ResolveGatewayProvider("OpenAI"))
 
     def test_gateway_uses_environment_api_key(self):
         """The gateway's own API key environment variable is used when --apikey is absent."""

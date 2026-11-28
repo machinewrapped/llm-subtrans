@@ -53,7 +53,9 @@ Gateways using an OpenAI-compatible chat API can usually be added with a definit
     ```
 
 2. Provide links to the homepage, model list, privacy policy, and terms in the definition. Reviewers must check that each link works and leads to the stated information.
-3. Import the module in `PySubtrans/Providers/Gateways/__init__.py` and add a section to the readme.
+3. Import the module in `PySubtrans/Providers/Gateways/__init__.py`. Document the gateway in two places:
+   - Add a one-line entry to the gateway list in the readme, in alphabetical order. If the gateway's terms or privacy policy say where it is based or where it hosts data, include that.
+   - Add a section to [`docs/translation-providers.md`](translation-providers.md) under **Gateways**, following the existing ones: provider name, terms and privacy links, an `llm-subtrans --gateway` example, and a settings table with the environment variables.
 4. Test the integration against the live service and report the results in the pull request:
    - The model list loads with an API key and excludes unsuitable models.
    - A short subtitle file translates with the default model and one other, with streaming both on and off.

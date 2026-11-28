@@ -140,7 +140,7 @@ When using an API key, select **OpenAI** in **Provider Settings** and enter the 
 
 Choose a gateway in **Provider Settings** to translate a subtitle file in the GUI, just as you would with a direct model provider.
 
-On the command line, `llm-subtrans` selects OpenRouter by default or Custom Server when you pass `--server`. To select another gateway by name, use `batch-translate --provider`, as shown below. For a single subtitle file, put that file by itself in the input folder. See [Batch translate a folder](#batch-translate-a-folder) for the command format.
+On the command line, `llm-subtrans` uses OpenRouter by default. To use another gateway, pass its **Provider name** to `--gateway`, as shown below. Quote names containing spaces.
 
 ### API Route
 
@@ -151,7 +151,7 @@ On the command line, `llm-subtrans` selects OpenRouter by default or Custom Serv
 Enter your API key in **Provider Settings**. With **Use Default Model** off, the **Model** list shows the chat models available to your account. To change the model in the command below, copy an ID from the linked model catalogue.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "API Route" --model "gpt-6.1-sol" --language Spanish
+llm-subtrans --gateway "API Route" --model "gpt-6.1-sol" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -172,7 +172,7 @@ The default server is `https://global.api-route.com/`. If you set `API_ROUTE_SER
 Choose a chat model and keep its vendor prefix. The catalogue also lists models for other tasks.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "Atlas Cloud" --model "openai/gpt-6-luna" --language Spanish
+llm-subtrans --gateway "Atlas Cloud" --model "openai/gpt-6-luna" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -191,7 +191,7 @@ batch-translate ./subtitles ./translated --provider "Atlas Cloud" --model "opena
 The catalogue includes community fine-tunes of open-weight models. Use the full ID, such as `openai/gpt-oss-120b`.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "DemonRoute" --model "openai/gpt-oss-120b" --language Spanish
+llm-subtrans --gateway "DemonRoute" --model "openai/gpt-oss-120b" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -210,7 +210,7 @@ batch-translate ./subtitles ./translated --provider "DemonRoute" --model "openai
 In a source install, add the optional dependency with `pip install -e ".[litellm]"`.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "LiteLLM" --model "openai/gpt-6-luna" --language Spanish
+llm-subtrans --gateway "LiteLLM" --model "openai/gpt-6-luna" -l Spanish input.srt
 ```
 
 | Setting | Environment variable | Notes |
@@ -258,7 +258,7 @@ llm-subtrans --model "google/gemini-4-hydrogen" -l Spanish input.srt
 Use the pool name as listed, without adding a vendor prefix.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "Opper" --model "gemini-4-hydrogen" --language Spanish
+llm-subtrans --gateway "Opper" --model "gemini-4-hydrogen" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -277,7 +277,7 @@ batch-translate ./subtitles ./translated --provider "Opper" --model "gemini-4-hy
 Copy the full ID, including the vendor prefix (`vendor/model`).
 
 ```sh
-batch-translate ./subtitles ./translated --provider "Requesty" --model "openai/gpt-6-luna" --language Spanish
+llm-subtrans --gateway "Requesty" --model "openai/gpt-6-luna" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -296,7 +296,7 @@ batch-translate ./subtitles ./translated --provider "Requesty" --model "openai/g
 Copy the full ID, including the maker prefix and capitalization.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "Runcrate" --model "deepseek-ai/DeepSeek-V4.1-Flash" --language Spanish
+llm-subtrans --gateway "Runcrate" --model "deepseek-ai/DeepSeek-V4.1-Flash" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -315,7 +315,7 @@ batch-translate ./subtitles ./translated --provider "Runcrate" --model "deepseek
 Use the full vendor-prefixed ID. The catalogue lists prepaid pricing.
 
 ```sh
-batch-translate ./subtitles ./translated --provider "UberLLM" --model "deepseek/deepseek-v4.1-flash" --language Spanish
+llm-subtrans --gateway "UberLLM" --model "deepseek/deepseek-v4.1-flash" -l Spanish input.srt
 ```
 
 | Setting | Environment variable |
@@ -458,7 +458,7 @@ llm-subtrans --server http://localhost:1234 --endpoint /v1/completions -l Spanis
 
 ## Batch translate a folder
 
-Run `batch-translate` from the project folder. It runs [`scripts/batch-translate.py`](../scripts/batch-translate.py). Give it an input directory and an output directory. To translate just one file with a gateway that uses this script, put only that file in the input directory.
+Run `batch-translate` from the project folder. It runs [`scripts/batch-translate.py`](../scripts/batch-translate.py). Give it an input directory and an output directory.
 
 ```sh
 batch-translate ./subtitles ./translated --provider Claude --model "claude-haiku-5-5" --language Spanish

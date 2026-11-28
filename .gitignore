@@ -57,3 +57,4 @@ batch-translate.sh
 /test_transcriptions
 transcribe.sh
 /docs/local
+/.obsidian

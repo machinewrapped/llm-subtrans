@@ -201,6 +201,25 @@ llm-subtrans --gateway "DemonRoute" --model "openai/gpt-oss-120b" -l Spanish inp
 | Streaming (`True` or `False`) | `DEMONROUTE_STREAM_RESPONSES` |
 | Server override | `DEMONROUTE_SERVER_ADDRESS` |
 
+### Impact Relay
+
+**Provider name** `Impact Relay`
+
+[Terms](https://impact-relay.com/terms) · [Privacy policy](https://impact-relay.com/privacy)
+
+Use the ID as listed, without a vendor prefix. IDs ending in `-free` cost nothing; other models are paid from a prepaid balance.
+
+```sh
+llm-subtrans --gateway "Impact Relay" --model "qwen3.8-27b-free" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://impact-relay.com/api-keys) | `IMPACT_RELAY_API_KEY` |
+| [Model ID](https://impact-relay.com/models) | `IMPACT_RELAY_MODEL` |
+| Streaming (`True` or `False`) | `IMPACT_RELAY_STREAM_RESPONSES` |
+| Server override | `IMPACT_RELAY_SERVER_ADDRESS` |
+
 ### LiteLLM
 
 **Provider name** `LiteLLM`

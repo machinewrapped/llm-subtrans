@@ -570,6 +570,21 @@ class TestOptions(LoggedTestCase):
         self.assertEqual(options.get('version'), default_settings['version'])
 
 
+    def test_version_update_renames_uberllm_to_martllm(self):
+        """Saved UberLLM settings move to MartLLM, the gateway's new name"""
+        options = Options({
+            'provider': 'UberLLM',
+            'provider_settings': {'UberLLM': {'api_key': 'ull-key', 'model': 'deepseek/deepseek-v4.1-flash'}},
+            'version': 'v1.0.0'
+        })
+
+        options._update_version()
+
+        self.assertLoggedEqual("provider", 'MartLLM', options.get('provider'))
+        self.assertLoggedNotIn("old settings", 'UberLLM', options.provider_settings)
+        martllm_settings = options.GetProviderSettings('MartLLM')
+        self.assertLoggedEqual("api key kept", 'ull-key', martllm_settings.get('api_key'))
+
 class TestSettingsType(LoggedTestCase):
     """Unit tests for the SettingsType typed getter methods"""
 

@@ -23,6 +23,10 @@ class TestLlmSubtransRegisteredGateways(test_LlmSubtrans.LlmSubtransScriptTestCa
         for name in gateways:
             self.assertLoggedEqual(f"resolve {name}", name, ResolveGatewayProvider(name.upper()))
 
+    def test_renamed_gateway_resolves_by_old_name(self):
+        """UberLLM was renamed to MartLLM; the old name still selects it."""
+        self.assertLoggedEqual("old name", "MartLLM", ResolveGatewayProvider("UberLLM"))
+
     def test_direct_provider_is_not_a_gateway(self):
         """Direct providers are rejected by --gateway."""
         self.assertLoggedIsNone("direct provider", ResolveGatewayProvider("OpenAI"))

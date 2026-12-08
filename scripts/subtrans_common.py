@@ -296,6 +296,11 @@ def GetOriginalTextPlacement(args : Namespace) -> OriginalTextPlacement|None:
 
     return None
 
+# Gateways that changed their name: old name (casefolded) -> new name (casefolded)
+RENAMED_GATEWAYS : dict[str, str] = {
+    'uberllm': 'martllm',
+}
+
 def GetGatewayNames() -> list[str]:
     """ Return the registered names of all gateway providers, sorted """
     return sorted(provider_name for provider_name, provider in TranslationProvider.get_providers().items()
@@ -307,7 +312,8 @@ def ResolveGatewayProvider(name : str) -> str|None:
     Returns None if there is no such gateway.
     """
     gateways = { gateway_name.casefold() : gateway_name for gateway_name in GetGatewayNames() }
-    return gateways.get(name.strip().casefold())
+    name = name.strip().casefold()
+    return gateways.get(name) or gateways.get(RENAMED_GATEWAYS.get(name, ''))
 
 def CreateOptions(args: Namespace, provider: str, **kwargs) -> Options:
     """ Create options with additional arguments """

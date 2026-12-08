@@ -365,6 +365,14 @@ class Options(SettingsType):
             directory = qwen_settings.pop('torch_installation_directory')
             qwen_settings.setdefault('qwen_installation_directory', directory)
 
+        # UberLLM was renamed to MartLLM
+        uberllm_settings = self.provider_settings.pop('UberLLM', None)
+        if uberllm_settings is not None:
+            self.provider_settings.setdefault('MartLLM', uberllm_settings)
+
+        if self.get_str('provider') == 'UberLLM':
+            self['provider'] = 'MartLLM'
+
         latest_version  : str = str(default_settings['version'])
 
         self['version'] = latest_version

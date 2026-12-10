@@ -9,6 +9,7 @@ from unittest.mock import patch, mock_open
 from collections.abc import MutableMapping
 from PySubtrans.Options import Options, default_settings, standard_filler_words
 from PySubtrans.Instructions import Instructions
+from PySubtrans.ProviderRenames import GetProviderRenames, PROVIDER_RENAMES
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Helpers.Tests import (
     log_input_expected_error,
@@ -570,20 +571,63 @@ class TestOptions(LoggedTestCase):
         self.assertEqual(options.get('version'), default_settings['version'])
 
 
-    def test_version_update_renames_uberllm_to_martllm(self):
-        """Saved UberLLM settings move to MartLLM, the gateway's new name"""
+    def test_version_update_renames_provider(self) -> None:
+        """Every setting that refers to a renamed provider is updated"""
         options = Options({
-            'provider': 'UberLLM',
-            'provider_settings': {'UberLLM': {'api_key': 'ull-key', 'model': 'deepseek/deepseek-v4.1-flash'}},
+            'provider': 'Old Gateway',
+            'transcription_provider': 'Old Gateway',
+            'provider_settings': {
+                'Old Gateway': {'api_key': 'translation-key'},
+                'Old Gateway Transcription': {'api_key': 'transcription-key'},
+            },
+            'disabled_gateways': ['Other Gateway', 'Old Gateway'],
             'version': 'v1.0.0'
         })
 
-        options._update_version()
+        with patch.dict(PROVIDER_RENAMES, {'v1.2.0': {'Old Gateway': 'New Gateway'}}, clear=True):
+            options._update_version()
 
-        self.assertLoggedEqual("provider", 'MartLLM', options.get('provider'))
-        self.assertLoggedNotIn("old settings", 'UberLLM', options.provider_settings)
-        martllm_settings = options.GetProviderSettings('MartLLM')
-        self.assertLoggedEqual("api key kept", 'ull-key', martllm_settings.get('api_key'))
+        self.assertLoggedEqual("provider", 'New Gateway', options.provider)
+        self.assertLoggedEqual("transcription provider", 'New Gateway', options.get_str('transcription_provider'))
+        self.assertLoggedEqual("disabled gateways", ['Other Gateway', 'New Gateway'], options.get_str_list('disabled_gateways'))
+
+        self.assertLoggedEqual("settings names", {'New Gateway', 'New Gateway Transcription'}, set(options.provider_settings))
+        self.assertLoggedEqual("translation key", 'translation-key', options.GetProviderSettings('New Gateway').get('api_key'))
+        self.assertLoggedEqual("transcription key", 'transcription-key', options.GetProviderSettings('New Gateway Transcription').get('api_key'))
+
+    def test_version_update_keeps_settings_saved_with_new_name(self) -> None:
+        """Settings already saved under the new name are not overwritten by those saved under the old name"""
+        options = Options({
+            'provider_settings': {'Old Gateway': {'api_key': 'old-key'}, 'New Gateway': {'api_key': 'new-key'}},
+            'version': 'v1.0.0'
+        })
+
+        with patch.dict(PROVIDER_RENAMES, {'v1.2.0': {'Old Gateway': 'New Gateway'}}, clear=True):
+            options._update_version()
+
+        self.assertLoggedEqual("settings names", {'New Gateway'}, set(options.provider_settings))
+        self.assertLoggedEqual("api key", 'new-key', options.GetProviderSettings('New Gateway').get('api_key'))
+
+    def test_provider_renames_since_version(self) -> None:
+        """Every rename later than the saved version applies, including any that the user skipped over"""
+        renames : dict[str, dict[str, str]] = {
+            'v1.2.0': {'First': 'Second'},
+            'v1.10.0': {'Second': 'Third', 'Other': 'Another'},
+        }
+
+        cases : list[tuple[str, dict[str, str]]] = [
+            ('',        {'First': 'Third', 'Second': 'Third', 'Other': 'Another'}),
+            ('v1.0.0',  {'First': 'Third', 'Second': 'Third', 'Other': 'Another'}),
+            ('v1.2.0',  {'Second': 'Third', 'Other': 'Another'}),
+            ('v1.9.9',  {'Second': 'Third', 'Other': 'Another'}),
+            ('v1.10.0', {}),
+            ('v2.0.0',  {}),
+        ]
+
+        with patch.dict(PROVIDER_RENAMES, renames, clear=True):
+            for version, expected in cases:
+                with self.subTest(version=version):
+                    self.assertLoggedEqual("renames", expected, GetProviderRenames(version), input_value=version)
 
 class TestSettingsType(LoggedTestCase):
     """Unit tests for the SettingsType typed getter methods"""

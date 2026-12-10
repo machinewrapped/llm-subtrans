@@ -16,6 +16,7 @@ from PySubtrans.Helpers.Parse import FormatKeyValuePairs, ParseKeyValuePairsOrFi
 from PySubtrans import OriginalTextPlacement, SaveSettings, batch_subtitles, init_options, init_translator, preprocess_subtitles
 from PySubtrans.Helpers.Resources import ConfigureConfigDirFromArguments, ConfigureDefaultConfigDir, GetConfigDir
 from PySubtrans.Options import Options
+from PySubtrans.ProviderRenames import GetProviderRenames
 from PySubtrans.SubtitleTranslator import SubtitleTranslator
 from PySubtrans.Substitutions import Substitutions
 from PySubtrans.SubtitleFormatRegistry import SubtitleFormatRegistry
@@ -296,11 +297,6 @@ def GetOriginalTextPlacement(args : Namespace) -> OriginalTextPlacement|None:
 
     return None
 
-# Gateways that changed their name: old name (casefolded) -> new name (casefolded)
-RENAMED_GATEWAYS : dict[str, str] = {
-    'uberllm': 'martllm',
-}
-
 def GetGatewayNames() -> list[str]:
     """ Return the registered names of all gateway providers, sorted """
     return sorted(provider_name for provider_name, provider in TranslationProvider.get_providers().items()
@@ -309,11 +305,13 @@ def GetGatewayNames() -> list[str]:
 def ResolveGatewayProvider(name : str) -> str|None:
     """
     Return the registered name of the gateway provider matching `name` (case-insensitive).
+    A gateway that has been renamed can also be found by its old name.
     Returns None if there is no such gateway.
     """
-    gateways = { gateway_name.casefold() : gateway_name for gateway_name in GetGatewayNames() }
+    gateways : dict[str, str] = { gateway_name.casefold() : gateway_name for gateway_name in GetGatewayNames() }
+    renames : dict[str, str] = { old_name.casefold() : new_name.casefold() for old_name, new_name in GetProviderRenames().items() }
     name = name.strip().casefold()
-    return gateways.get(name) or gateways.get(RENAMED_GATEWAYS.get(name, ''))
+    return gateways.get(name) or gateways.get(renames.get(name, ''))
 
 def CreateOptions(args: Namespace, provider: str, **kwargs) -> Options:
     """ Create options with additional arguments """

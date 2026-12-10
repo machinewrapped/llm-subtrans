@@ -221,7 +221,7 @@ llm-subtrans --gateway "LiteLLM" --model "openai/gpt-6-luna" -l Spanish input.sr
 
 ### MartLLM
 
-**Provider name** `MartLLM` (formerly UberLLM; the old name and the `UBERLLM_*` variables still work)
+**Provider name** `MartLLM` (formerly UberLLM)
 
 [Terms](https://martllm.com/terms) · [Privacy policy](https://martllm.com/privacy)
 
@@ -233,10 +233,10 @@ llm-subtrans --gateway "MartLLM" --model "deepseek/deepseek-v4.1-flash" -l Spani
 
 | Setting | Environment variable |
 | --- | --- |
-| [API key](https://martllm.com/signup) | `UBERLLM_API_KEY` |
-| [Model ID](https://martllm.com/models) | `UBERLLM_MODEL` |
-| Streaming (`True` or `False`) | `UBERLLM_STREAM_RESPONSES` |
-| Server override | `UBERLLM_SERVER_ADDRESS` |
+| [API key](https://martllm.com/signup) | `MARTLLM_API_KEY` |
+| [Model ID](https://martllm.com/models) | `MARTLLM_MODEL` |
+| Streaming (`True` or `False`) | `MARTLLM_STREAM_RESPONSES` |
+| Server override | `MARTLLM_SERVER_ADDRESS` |
 
 ### OpenRouter
 

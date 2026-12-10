@@ -2,12 +2,9 @@ from PySubtrans.Providers.Gateways.GatewayDefinition import GatewayDefinition
 from PySubtrans.Providers.Gateways.GatewayProvider import GatewayProvider
 from PySubtrans.Providers.Gateways.ModelCatalogue import FamilySource, ModelCatalogue
 
-# MartLLM was called UberLLM. The module, the UBERLLM_* environment variables and the
-# UberLLMProvider name are kept so existing setups keep working; saved "UberLLM" settings
-# and --gateway "UberLLM" are mapped to the new name (Options._update_version, ResolveGatewayProvider).
 MARTLLM = GatewayDefinition(
     name="MartLLM",
-    env_prefix="UBERLLM",
+    env_prefix="MARTLLM",
     server_address="https://api.martllm.com/",
     endpoint="v1/chat/completions",
     default_model="deepseek/deepseek-v4.1-flash",
@@ -30,9 +27,5 @@ MARTLLM = GatewayDefinition(
     ),
 )
 
-UBERLLM = MARTLLM
-
 class MartLLMProvider(GatewayProvider):
     definition = MARTLLM
-
-UberLLMProvider = MartLLMProvider

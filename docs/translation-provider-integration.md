@@ -81,3 +81,7 @@ If a catalogue cannot be described by a definition, override `GatewayProvider._p
 4. Import the provider module in `PySubtrans/Providers/__init__.py` so it is registered at startup.
 
 Only classes that define their own `name` are registered, so an intermediate base class such as `GatewayProvider` leaves it undefined.
+
+## Renaming a Provider
+
+Settings and project files refer to providers by name. When a provider's name changes, add the old and new names to `PROVIDER_RENAMES` in `PySubtrans/ProviderRenames.py`, under the first version to use the new name. Saved settings are updated when the user upgrades to that version or any later one.

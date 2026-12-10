@@ -11,7 +11,7 @@ See docs/translation-provider-integration.md before adding one.
 from . import APIRoute
 from . import AtlasCloud
 from . import DemonRoute
+from . import MartLLM
 from . import Opper
 from . import Requesty
 from . import Runcrate
-from . import UberLLM

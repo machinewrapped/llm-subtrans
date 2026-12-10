@@ -13,6 +13,7 @@ from PySubtrans.Helpers.Localization import _
 from PySubtrans.Helpers.Resources import GetConfigDir, GetSettingsPath
 from PySubtrans.Helpers.FillerWords import standard_filler_words
 from PySubtrans.Helpers.Speech import STANDARD_ABBREVIATIONS
+from PySubtrans.ProviderRenames import GetProviderRenames
 from PySubtrans.ProviderSettingsView import ProviderSettingsView
 from PySubtrans.SettingsType import SettingType, SettingsType
 from PySubtrans.version import __version__
@@ -365,7 +366,32 @@ class Options(SettingsType):
             directory = qwen_settings.pop('torch_installation_directory')
             qwen_settings.setdefault('qwen_installation_directory', directory)
 
+        self._update_renamed_providers()
+
         latest_version  : str = str(default_settings['version'])
 
         self['version'] = latest_version
+
+    def _update_renamed_providers(self) -> None:
+        """
+        Update the names of providers that were renamed since the settings were saved
+        """
+        renames : dict[str, str] = GetProviderRenames(self.version)
+
+        for old_name, new_name in renames.items():
+            # Translation and transcription settings have separate namespaces
+            for suffix in ('', ' Transcription'):
+                settings : SettingsType|None = self.provider_settings.pop(old_name + suffix, None)
+                if settings is not None:
+                    self.provider_settings.setdefault(new_name + suffix, settings)
+
+        for key in ('provider', 'transcription_provider'):
+            name : str|None = self.get_str(key)
+            if name in renames:
+                self[key] = renames[name]
+
+        for key in ('disabled_gateways', 'disabled_cloud_providers'):
+            names : list[str] = self.get_str_list(key)
+            if any(name in renames for name in names):
+                self[key] = [renames.get(name, name) for name in names]
 

@@ -66,10 +66,10 @@ Hosted gateways give you access to models from multiple vendors with a single AP
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
 - [Impact Relay](https://impact-relay.com/) uses a prepaid balance and lists a few free models. Its terms are governed by Russian law.
 - [LiteLLM](docs/translation-providers.md#litellm) is an optional integration.
+- [MartLLM](https://martllm.com/models) (formerly UberLLM) uses prepaid credits.
 - [Opper](https://opper.ai/) is based in Sweden. Its platform runs in Stockholm, and EU-hosted models keep inference in the EU.
 - [Requesty](https://www.requesty.ai/) is based in the UK, with its infrastructure hosted in Frankfurt.
 - [Runcrate](https://runcrate.ai/) is based in the US and serves open-weight models.
-- [UberLLM](https://uberllm.dev/models) uses prepaid credits.
 
 ### Custom Server
 

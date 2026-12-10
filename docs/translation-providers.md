@@ -3,7 +3,7 @@
 ## Choose a provider
 
 - **[Model Providers](#model-providers)** ([Anthropic](#anthropic), [DeepSeek](#deepseek), [Google Gemini](#google-gemini), [Mistral](#mistral), [OpenAI](#openai))
-- **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate), [UberLLM](#uberllm))
+- **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate))
 - **[Platforms](#platforms)** ([Amazon Bedrock](#amazon-bedrock), [OpenAI Azure](#openai-azure))
 - **[Custom Server](#custom-server)** (a local model, or any server with an OpenAI-compatible API)
 
@@ -238,6 +238,25 @@ llm-subtrans --gateway "LiteLLM" --model "openai/gpt-6-luna" -l Spanish input.sr
 | Model ID | `LITELLM_MODEL` | Use the full ID in `provider/model` form, as in the example above. |
 | Proxy API base | `LITELLM_API_BASE` | Set this URL if you use a self-hosted LiteLLM proxy. |
 
+### MartLLM
+
+**Provider name** `MartLLM` (formerly UberLLM)
+
+[Terms](https://martllm.com/terms) · [Privacy policy](https://martllm.com/privacy)
+
+Use the full vendor-prefixed ID. The catalogue lists prepaid pricing.
+
+```sh
+llm-subtrans --gateway "MartLLM" --model "deepseek/deepseek-v4.1-flash" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://martllm.com/signup) | `MARTLLM_API_KEY` |
+| [Model ID](https://martllm.com/models) | `MARTLLM_MODEL` |
+| Streaming (`True` or `False`) | `MARTLLM_STREAM_RESPONSES` |
+| Server override | `MARTLLM_SERVER_ADDRESS` |
+
 ### OpenRouter
 
 **Provider name** `OpenRouter`
@@ -324,25 +343,6 @@ llm-subtrans --gateway "Runcrate" --model "deepseek-ai/DeepSeek-V4.1-Flash" -l S
 | [Model ID](https://runcrate.ai/inference) | `RUNCRATE_MODEL` |
 | Streaming (`True` or `False`) | `RUNCRATE_STREAM_RESPONSES` |
 | Server override | `RUNCRATE_SERVER_ADDRESS` |
-
-### UberLLM
-
-**Provider name** `UberLLM`
-
-[Terms](https://uberllm.dev/terms) · [Privacy policy](https://uberllm.dev/privacy)
-
-Use the full vendor-prefixed ID. The catalogue lists prepaid pricing.
-
-```sh
-llm-subtrans --gateway "UberLLM" --model "deepseek/deepseek-v4.1-flash" -l Spanish input.srt
-```
-
-| Setting | Environment variable |
-| --- | --- |
-| [API key](https://uberllm.dev/signup) | `UBERLLM_API_KEY` |
-| [Model ID](https://uberllm.dev/models) | `UBERLLM_MODEL` |
-| Streaming (`True` or `False`) | `UBERLLM_STREAM_RESPONSES` |
-| Server override | `UBERLLM_SERVER_ADDRESS` |
 
 ## Platforms
 

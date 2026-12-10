@@ -8,6 +8,7 @@ from PySubtrans.Helpers.Localization import _
 from PySubtrans.Helpers.Parse import ParseKeyValuePairs, ParseNames
 from PySubtrans.Substitutions import Substitutions
 from PySubtrans.Options import Options
+from PySubtrans.ProviderRenames import GetProviderRenames
 from PySubtrans.SettingsType import SettingsType
 from PySubtrans.SubtitleEditor import SubtitleEditor
 from PySubtrans.SubtitleError import SubtitleError, TranslationAbortedError
@@ -552,6 +553,11 @@ class SubtitleProject:
 
         if not settings.get('substitution_mode'):
             settings['substitution_mode'] = "Partial Words" if settings.get('match_partial_words') else "Auto"
+
+        provider : str|None = settings.get_str('provider')
+        if provider:
+            # Project files do not record a version, so any rename may apply
+            settings['provider'] = GetProviderRenames().get(provider, provider)
 
 
     def _on_preprocessed(self, sender, scenes) -> None:

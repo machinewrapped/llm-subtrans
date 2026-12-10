@@ -3,9 +3,11 @@ import os
 import tempfile
 import unittest
 from typing import cast
+from unittest.mock import patch
 
 from PySubtrans.Helpers.TestCases import SubtitleTestCase
 from PySubtrans.Helpers.Tests import skip_if_debugger_attached
+from PySubtrans.ProviderRenames import PROVIDER_RENAMES
 from PySubtrans.SettingsType import SettingsType
 from PySubtrans.SubtitleBatcher import SubtitleBatcher
 from PySubtrans.SubtitleProject import SubtitleProject
@@ -133,6 +135,15 @@ class SubtitleProjectTests(SubtitleTestCase):
             scene_threshold,
             "Non-project settings should be filtered out by UpdateProjectSettings",
         )
+
+    def test_update_project_settings_renamed_provider(self) -> None:
+        """Projects saved with the old name of a provider use its new name"""
+        project = SubtitleProject()
+
+        with patch.dict(PROVIDER_RENAMES, {'v1.2.0': {'Old Gateway': 'New Gateway'}}, clear=True):
+            project.UpdateProjectSettings(SettingsType({'provider': 'Old Gateway'}))
+
+        self.assertLoggedEqual("provider", 'New Gateway', project.subtitles.settings.get_str('provider'))
 
     def test_update_project_settings_legacy(self):
         """Test UpdateProjectSettings with legacy settings compatibility"""

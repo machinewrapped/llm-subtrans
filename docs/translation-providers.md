@@ -220,6 +220,23 @@ llm-subtrans --gateway "Impact Relay" --model "qwen3.8-27b-free" -l Spanish inpu
 | Streaming (`True` or `False`) | `IMPACT_RELAY_STREAM_RESPONSES` |
 | Server override | `IMPACT_RELAY_SERVER_ADDRESS` |
 
+### WorldRouter
+
+**Provider name** `WorldRouter`
+
+Use the model ID as listed, including its routing suffix.
+
+```sh
+llm-subtrans --gateway "WorldRouter" --model "claude-sonnet-4-6:value-lite" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://www.worldrouter.ai/dashboard/api-keys) | `WORLDROUTER_API_KEY` |
+| [Model ID](https://www.worldrouter.ai/models) | `WORLDROUTER_MODEL` |
+| Streaming (`True` or `False`) | `WORLDROUTER_STREAM_RESPONSES` |
+| Server override | `WORLDROUTER_SERVER_ADDRESS` |
+
 ### LiteLLM
 
 **Provider name** `LiteLLM`

@@ -65,6 +65,7 @@ Hosted gateways give you access to models from multiple vendors with a single AP
 - [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
 - [Impact Relay](https://impact-relay.com/) uses a prepaid balance and lists a few free models. Its terms are governed by Russian law.
+- [WorldRouter](https://www.worldrouter.ai/) provides an OpenAI-compatible gateway for hosted language models.
 - [LiteLLM](docs/translation-providers.md#litellm) is an optional integration.
 - [MartLLM](https://martllm.com/models) (formerly UberLLM) uses prepaid credits.
 - [Opper](https://opper.ai/) is based in Sweden. Its platform runs in Stockholm, and EU-hosted models keep inference in the EU.

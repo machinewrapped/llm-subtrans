@@ -64,6 +64,7 @@ Hosted gateways give you access to models from multiple vendors with a single AP
 - [API Route](https://www.api-route.com/docs/quickstart) is run by an independent developer.
 - [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
+- [Hopscotch](https://hopscotchlabs.ai/) is based in Canada and routes to models from many providers with one key.
 - [Impact Relay](https://impact-relay.com/) uses a prepaid balance and lists a few free models. Its terms are governed by Russian law.
 - [LiteLLM](docs/translation-providers.md#litellm) is an optional integration.
 - [MartLLM](https://martllm.com/models) (formerly UberLLM) uses prepaid credits.

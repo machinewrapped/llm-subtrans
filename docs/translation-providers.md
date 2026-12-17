@@ -201,6 +201,26 @@ llm-subtrans --gateway "DemonRoute" --model "openai/gpt-oss-120b" -l Spanish inp
 | Streaming (`True` or `False`) | `DEMONROUTE_STREAM_RESPONSES` |
 | Server override | `DEMONROUTE_SERVER_ADDRESS` |
 
+### Hopscotch
+
+**Provider name** `Hopscotch`
+
+[Terms](https://hopscotchlabs.ai/terms) · [Privacy policy](https://hopscotchlabs.ai/privacy)
+
+Model IDs are `provider/model`, as listed by the catalogue (e.g. `z-ai/glm-5.3`). Only chat models are offered. Some models only accept a request with a maximum output length, so set `HOPSCOTCH_MAX_TOKENS` if a model asks for `max_tokens`. See the [Hopscotch documentation](https://docs.hopscotchlabs.ai/integrations/overview).
+
+```sh
+llm-subtrans --gateway "Hopscotch" --model "z-ai/glm-5.3" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://hopscotchlabs.ai/) | `HOPSCOTCH_API_KEY` |
+| [Model ID](https://hopscotchlabs.ai/models) | `HOPSCOTCH_MODEL` |
+| Streaming (`True` or `False`) | `HOPSCOTCH_STREAM_RESPONSES` |
+| Maximum output tokens | `HOPSCOTCH_MAX_TOKENS` |
+| Server override | `HOPSCOTCH_SERVER_ADDRESS` |
+
 ### Impact Relay
 
 **Provider name** `Impact Relay`

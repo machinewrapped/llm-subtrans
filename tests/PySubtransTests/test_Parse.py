@@ -1,4 +1,6 @@
 import unittest
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from enum import Enum
 
 from PySubtrans.Helpers import GetValueName, GetValueFromName
@@ -69,6 +71,12 @@ class TestParseDelayFromHeader(LoggedTestCase):
         ("500ms", 1.0),
         ("1500ms", 1.5),
         ("abc", 32.1),
+        ("1m30s", 90.0),
+        ("1h2m3.5s", 3723.5),
+        ("1m500ms", 60.5),
+        ("0.5s", 1.0),
+        (" 7 ", 7.0),
+        ("12.5", 12.5),
     ]
 
     def test_ParseDelayFromHeader(self):
@@ -76,6 +84,15 @@ class TestParseDelayFromHeader(LoggedTestCase):
             with self.subTest(value=value):
                 result = ParseDelayFromHeader(value)
                 self.assertLoggedEqual(f"delay parsed from {value}", expected, result, input_value=value)
+
+    def test_ParseDelayFromHttpDate(self):
+        """Retry-After may be an HTTP-date rather than a number of seconds."""
+        in_ninety_seconds = format_datetime(datetime.now(timezone.utc) + timedelta(seconds=90), usegmt=True)
+        result = ParseDelayFromHeader(in_ninety_seconds)
+        self.assertLoggedGreaterEqual("delay parsed from future HTTP-date", result, 85.0, input_value=in_ninety_seconds)
+        self.assertLoggedLessEqual("delay parsed from future HTTP-date", result, 90.0, input_value=in_ninety_seconds)
+
+        self.assertLoggedEqual("delay parsed from past HTTP-date", 1, ParseDelayFromHeader("Wed, 21 Oct 2015 07:28:00 GMT"))
 
 
 class TestParseNames(LoggedTestCase):

@@ -149,6 +149,21 @@ def ParseDelayFromHeader(value : str) -> float:
 
     return max(1, (retry_date - datetime.now(timezone.utc)).total_seconds())
 
+# Longer server-requested waits mean a quota-level block, not a transient burst limit
+MAX_RETRY_DELAY_SECONDS = 300.0
+
+def ParseRateLimitDelay(headers : Any, fallback : float, max_delay : float = MAX_RETRY_DELAY_SECONDS) -> float|None:
+    """
+    Seconds to wait before retrying a rate limited request, or None if the server asks for
+    longer than max_delay. Uses x-ratelimit-reset-requests / Retry-After if present, else `fallback`.
+    """
+    retry_after = headers.get('x-ratelimit-reset-requests') or headers.get('Retry-After') if headers else None
+    if not retry_after:
+        return fallback
+
+    delay = ParseDelayFromHeader(retry_after)
+    return None if delay > max_delay else delay
+
 def ParseErrorMessageFromText(value: str) -> str|None:
     """
     Try to extract a human-friendly error message from an HTTP response body.

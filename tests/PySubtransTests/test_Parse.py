@@ -4,7 +4,7 @@ from email.utils import format_datetime
 from enum import Enum
 
 from PySubtrans.Helpers import GetValueName, GetValueFromName
-from PySubtrans.Helpers.Parse import FormatKeyValuePairs, ParseDelayFromHeader, ParseKeyValuePairs, ParseNames, TryParseFloat, TryParseNonNegative
+from PySubtrans.Helpers.Parse import FormatKeyValuePairs, ParseDelayFromHeader, ParseRateLimitDelay, ParseKeyValuePairs, ParseNames, TryParseFloat, TryParseNonNegative
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 
 
@@ -93,6 +93,21 @@ class TestParseDelayFromHeader(LoggedTestCase):
         self.assertLoggedLessEqual("delay parsed from future HTTP-date", result, 90.0, input_value=in_ninety_seconds)
 
         self.assertLoggedEqual("delay parsed from past HTTP-date", 1, ParseDelayFromHeader("Wed, 21 Oct 2015 07:28:00 GMT"))
+
+
+class TestParseRateLimitDelay(LoggedTestCase):
+    def test_hostile_retry_after_is_not_waited_out(self):
+        """A Retry-After of an hour must not block a translation run."""
+        self.assertLoggedEqual("one hour Retry-After", None, ParseRateLimitDelay({'Retry-After': '3600'}, 5.0))
+        self.assertLoggedEqual("one hour reset-requests", None, ParseRateLimitDelay({'x-ratelimit-reset-requests': '1h'}, 5.0))
+
+    def test_reasonable_header_is_used(self):
+        self.assertLoggedEqual("reset-requests 1m30s", 90.0, ParseRateLimitDelay({'x-ratelimit-reset-requests': '1m30s'}, 5.0))
+        self.assertLoggedEqual("Retry-After 20", 20.0, ParseRateLimitDelay({'Retry-After': '20'}, 5.0))
+
+    def test_429_without_header_backs_off(self):
+        """OpenAI-compatible servers often send a 429 with no headers; fall back to the exponential backoff."""
+        self.assertLoggedEqual("no headers", 5.0, ParseRateLimitDelay({}, 5.0))
 
 
 class TestParseNames(LoggedTestCase):

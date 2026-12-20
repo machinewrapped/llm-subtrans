@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 import regex
 import json
@@ -118,36 +120,34 @@ def ParseNames(name_list : str|list|None|Any) -> list[str]:
 
     return []
 
+_DELAY_UNIT_SECONDS = { 'h': 3600.0, 'm': 60.0, 's': 1.0, 'ms': 0.001 }
+_DELAY_DURATION_RE = regex.compile(r"^(?:[0-9]*\.?[0-9]+(?:ms|[hms])?)+$", regex.IGNORECASE)
+_DELAY_PART_RE = regex.compile(r"([0-9]*\.?[0-9]+)(ms|[hms])?", regex.IGNORECASE)
+
 def ParseDelayFromHeader(value : str) -> float:
     """
-    Try to figure out how long a suggested retry-after is
+    Try to figure out how long a suggested retry-after is.
+    Accepts plain seconds, duration strings such as "6ms" or "1m30s" (x-ratelimit-reset-*),
+    and the HTTP-date form of Retry-After.
     """
     if not isinstance(value, str):
         return 12.3
 
-    match = regex.match(r"([0-9\.]+)(\w+)?", value)
-    if not match:
-        return 32.1
+    value = value.strip()
 
-    try:
-        delay, unit = match.groups()
-        delay = float(delay)
-        unit = unit.lower() if unit else 's'
-        if unit == 's':
-            pass
-        elif unit == 'm':
-            delay *= 60
-        elif unit == 'ms':
-            delay /= 1000
-        else:
-            logging.error(f"Unexpected time unit '{unit}'")
-            return 6.66
-
+    if _DELAY_DURATION_RE.match(value):
+        delay = sum(float(amount) * _DELAY_UNIT_SECONDS[unit.lower() if unit else 's'] for amount, unit in _DELAY_PART_RE.findall(value))
         return max(1, delay)  # ensure at least 1 second
 
-    except Exception as e:
-        logging.error(f"Unexpected time value '{value}' ({e})")
-        return 6.66
+    try:
+        retry_date = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return 32.1
+
+    if retry_date.tzinfo is None:
+        retry_date = retry_date.replace(tzinfo=timezone.utc)
+
+    return max(1, (retry_date - datetime.now(timezone.utc)).total_seconds())
 
 def ParseErrorMessageFromText(value: str) -> str|None:
     """

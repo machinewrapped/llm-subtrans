@@ -11,6 +11,7 @@ See docs/translation-provider-integration.md before adding one.
 from . import APIRoute
 from . import AtlasCloud
 from . import DemonRoute
+from . import Hopscotch
 from . import ImpactRelay
 from . import MartLLM
 from . import Opper

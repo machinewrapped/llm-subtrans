@@ -1,11 +1,11 @@
 import logging
 from collections.abc import Callable
-from PySide6.QtCore import Slot
-from PySide6.QtWidgets import (QDialog, QVBoxLayout, QTabWidget, QDialogButtonBox, QWidget, QFormLayout, QFrame, QMessageBox, QCheckBox, QScrollArea, QGridLayout, QGroupBox, QLabel)
+from PySide6.QtCore import Qt, Slot
+from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QTabWidget, QDialogButtonBox, QWidget, QFormLayout, QFrame, QMessageBox, QGroupBox, QLabel, QListWidget, QListWidgetItem)
 from GuiSubtrans.GuiHelpers import ClearForm, GetProviderDropdownValues, GetThemeNames, GetTranscriptionProviderDropdownValues, IsProviderEnabled
 
 from GuiSubtrans.Widgets.ChatGPTSignInDialog import ChatGPTSignInDialog
-from GuiSubtrans.Widgets.OptionsWidgets import CreateOptionWidget, DropdownOptionWidget, OptionWidget, ParseOptionDefinition
+from GuiSubtrans.Widgets.OptionsWidgets import CreateOptionWidget, DropdownOptionWidget, InformationOptionWidget, OptionWidget, ParseOptionDefinition
 from GuiSubtrans.Widgets.ProviderSettingsForm import ProviderSettingsForm
 from GuiSubtrans.Widgets.TranscriptionProviderLoader import TranscriptionProviderLoader
 from PySubtrans.Helpers.InstructionsHelpers import GetInstructionsFiles, LoadInstructions
@@ -169,8 +169,11 @@ class SettingsDialog(QDialog):
         self.settings : SettingsType = options.GetSettings()
         self.widgets = {}
         self.available_providers = options.available_providers
-        self.gateway_checkboxes : dict[str, QCheckBox] = {}
-        self.cloud_provider_checkboxes : dict[str, QCheckBox] = {}
+        self.gateway_items : dict[str, QListWidgetItem] = {}
+        self.cloud_provider_items : dict[str, QListWidgetItem] = {}
+        self.provider_lists : list[QListWidget] = []
+        self.provider_details : QGroupBox|None = None
+        self.provider_details_info : InformationOptionWidget|None = None
 
         # Instance copy so dynamic population never mutates the class schema
         self.SECTIONS = {name: dict(section) for name, section in self.__class__.SECTIONS.items()}
@@ -359,55 +362,93 @@ class SettingsDialog(QDialog):
         return section_widget
 
     def _create_gateways_tab(self) -> QWidget:
-        """List cloud providers and gateways with their saved availability."""
-        scroll = QScrollArea(self)
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setObjectName(self.GATEWAYS_SECTION)
-
-        # A frame, like the other tabs, so the theme styles it as a tab page
-        content = QFrame(scroll)
+        """
+        List cloud providers and gateways with their saved availability.
+        Selecting a provider shows its information, so it can be assessed before it is enabled.
+        """
+        content = QFrame(self)
+        content.setObjectName(self.GATEWAYS_SECTION)
         layout = QVBoxLayout(content)
-        description = QLabel(_("Choose which cloud providers and gateways appear in the translation provider lists."), content)
+        description = QLabel(_("Choose which cloud providers and gateways appear in the translation provider lists. Select one to see more information about it."), content)
         description.setWordWrap(True)
         layout.addWidget(description)
 
-        for kind, title, checkboxes in (
-            (ProviderKind.Gateway, _("Gateways"), self.gateway_checkboxes),
-            (ProviderKind.Platform, _("Cloud providers"), self.cloud_provider_checkboxes),
+        columns = QHBoxLayout()
+        lists_layout = QVBoxLayout()
+        for kind, title, items in (
+            (ProviderKind.Gateway, _("Gateways"), self.gateway_items),
+            (ProviderKind.Platform, _("Cloud providers"), self.cloud_provider_items),
         ):
             group = QGroupBox(title, content)
-            grid = QGridLayout(group)
-            grid.setHorizontalSpacing(24)
-            grid.setVerticalSpacing(12)
+            group_layout = QVBoxLayout(group)
+            provider_list = QListWidget(group)
             providers = sorted((name for name in self.available_providers
                                 if TranslationProvider.get_provider_kind(name) == kind), key=str.casefold)
-            columns = 3
-            for index, name in enumerate(providers):
-                checkbox = QCheckBox(name, group)
-                checkbox.setChecked(IsProviderEnabled(name, self.settings))
-                checkboxes[name] = checkbox
-                checkbox.toggled.connect(self._on_gateway_selection_changed)
-                grid.addWidget(checkbox, index // columns, index % columns)
-            for column in range(columns):
-                grid.setColumnStretch(column, 1)
-            layout.addWidget(group)
-        layout.addStretch()
-        scroll.setWidget(content)
-        self._sections[self.GATEWAYS_SECTION] = scroll
-        return scroll
+            for name in providers:
+                item = QListWidgetItem(name, provider_list)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked if IsProviderEnabled(name, self.settings) else Qt.CheckState.Unchecked)
+                items[name] = item
+
+            provider_list.itemChanged.connect(self._on_gateway_selection_changed)
+            provider_list.currentItemChanged.connect(self._on_provider_highlighted)
+            group_layout.addWidget(provider_list)
+            lists_layout.addWidget(group, stretch=max(len(providers), 1))
+            self.provider_lists.append(provider_list)
+
+        columns.addLayout(lists_layout, stretch=2)
+
+        self.provider_details = QGroupBox(_("Provider information"), content)
+        details_layout = QVBoxLayout(self.provider_details)
+        self.provider_details_info = InformationOptionWidget('provider_info', _("Select a provider to see more information about it."))
+        details_layout.addWidget(self.provider_details_info, stretch=1)
+        columns.addWidget(self.provider_details, stretch=3)
+
+        layout.addLayout(columns, stretch=1)
+        self._sections[self.GATEWAYS_SECTION] = content
+        return content
 
     def _on_gateway_selection_changed(self) -> None:
-        """Update the dialog's provider choices when a checkbox is toggled."""
+        """Update the dialog's provider choices when a provider is checked or unchecked."""
         # Gateways are opt-in and cloud providers opt-out.
-        # Names without a checkbox are kept, e.g. a gateway whose optional package is not installed.
-        for setting, checkboxes, listed_when in (('enabled_gateways', self.gateway_checkboxes, True),
-                                                 ('disabled_cloud_providers', self.cloud_provider_checkboxes, False)):
+        # Names without a list item are kept, e.g. a gateway whose optional package is not installed.
+        for setting, items, listed_when in (('enabled_gateways', self.gateway_items, Qt.CheckState.Checked),
+                                            ('disabled_cloud_providers', self.cloud_provider_items, Qt.CheckState.Unchecked)):
             names = set(self.settings.get_str_list(setting))
-            names.difference_update(checkboxes)
-            names.update(name for name, checkbox in checkboxes.items() if checkbox.isChecked() == listed_when)
+            names.difference_update(items)
+            names.update(name for name, item in items.items() if item.checkState() == listed_when)
             self.settings[setting] = sorted(names, key=str.casefold)
         self._refresh_gateway_provider_choices()
+
+    def _on_provider_highlighted(self, current : QListWidgetItem|None, _previous : QListWidgetItem|None) -> None:
+        """Show information about the selected provider, and clear the selection in the other list."""
+        if current is None:
+            return
+
+        for provider_list in self.provider_lists:
+            if provider_list is not current.listWidget():
+                provider_list.blockSignals(True)
+                provider_list.setCurrentRow(-1)
+                provider_list.blockSignals(False)
+
+        name = current.text()
+        if self.provider_details is not None:
+            self.provider_details.setTitle(name)
+        if self.provider_details_info is not None:
+            self.provider_details_info.SetValue(self._get_provider_information(name))
+
+    def _get_provider_information(self, name : str) -> str:
+        """Return a provider's information, creating the provider if it is not cached."""
+        provider = self.provider_cache.get(name)
+        if provider is None:
+            try:
+                provider = TranslationProvider.create_provider(name, self.provider_settings.get_dict(name))
+            except Exception as e:
+                logging.warning(f"Unable to create translation provider '{name}': {e}")
+                return _("No information is available for this provider.")
+            self.provider_cache[name] = provider
+
+        return provider.GetInformation() or _("No information is available for this provider.")
 
     def _refresh_gateway_provider_choices(self) -> None:
         """Refresh the provider selector and switch providers if necessary."""

@@ -182,6 +182,20 @@ QTabWidget::pane QFrame {
     background-color: #484848;
 }
 
+QGroupBox {
+    border: 1px solid #6a6a6a;
+    border-radius: 4px;
+    margin-top: 1.2em;
+    padding: 0.6em 6px 6px 6px;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 8px;
+    padding: 0 4px;
+}
+
 QTabBar::tab {
 	border-style: solid;
 	border-width: 1px;

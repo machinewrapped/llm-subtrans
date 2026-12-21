@@ -138,7 +138,7 @@ When using an API key, select **OpenAI** in **Provider Settings** and enter the 
 
 ## Gateways
 
-Choose a gateway in **Provider Settings** to translate a subtitle file in the GUI, just as you would with a direct model provider.
+The GUI offers OpenRouter by default. To use another gateway, enable it on the **Gateways** tab of **Settings**. Then choose it in **Provider Settings** to translate a subtitle file, just as you would with a direct model provider.
 
 On the command line, `llm-subtrans` uses OpenRouter by default. To use another gateway, pass its **Provider name** to `--gateway`, as shown below. Quote names containing spaces.
 

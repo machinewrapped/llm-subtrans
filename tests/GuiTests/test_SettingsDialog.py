@@ -93,7 +93,7 @@ class _DirectSettingsProvider(FakeModelProvider):
 
 
 class TestGatewaySettings(LoggedTestCase):
-    """Gateway selections default to enabled and persist only when accepted."""
+    """Gateways are offered only when enabled, and selections persist only when accepted."""
 
     application : QApplication
 
@@ -106,7 +106,7 @@ class TestGatewaySettings(LoggedTestCase):
     def test_selector_updates_as_gateways_are_toggled(self) -> None:
         gateway = _GatewaySettingsProvider(SettingsType())
         direct = _DirectSettingsProvider(SettingsType())
-        options = Options({'provider': gateway.name, 'available_providers': [direct.name, gateway.name]})
+        options = Options({'provider': gateway.name, 'available_providers': [direct.name, gateway.name], 'enabled_gateways': [gateway.name]})
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, direct.name: direct})
         try:
@@ -127,7 +127,7 @@ class TestGatewaySettings(LoggedTestCase):
             self.assertLoggedIn("re-enabled gateway restored", gateway.name, selector.values)
             self.assertLoggedEqual("current selection preserved", direct.name, selector.GetValue())
             dialog.reject()
-            self.assertLoggedEqual("cancel leaves options unchanged", [], options.get_str_list('disabled_gateways'))
+            self.assertLoggedEqual("cancel leaves options unchanged", [gateway.name], options.get_str_list('enabled_gateways'))
         finally:
             dialog.close()
             dialog.deleteLater()
@@ -166,14 +166,14 @@ class TestGatewaySettings(LoggedTestCase):
         panel.BuildForm(panel.settings)
         try:
             model.project_options['disabled_cloud_providers'] = [cloud]
-            model.project_options['disabled_gateways'] = [gateway]
+            model.project_options['enabled_gateways'] = []
             window = Mock(spec=MainWindow)
             window.toolbar = Mock()
             window.project_settings = panel
-            MainWindow._settings_changed(window, {'disabled_cloud_providers': [cloud], 'disabled_gateways': [gateway]})
+            MainWindow._settings_changed(window, {'disabled_cloud_providers': [cloud], 'enabled_gateways': []})
             self.assertLoggedNotIn("selector hidden with one available provider", 'provider', panel.widgets)
-            model.project_options['disabled_gateways'] = []
-            MainWindow._settings_changed(window, {'disabled_gateways': []})
+            model.project_options['enabled_gateways'] = [gateway]
+            MainWindow._settings_changed(window, {'enabled_gateways': [gateway]})
             selector = panel.widgets.get('provider')
             self.assertLoggedIsInstance("selector rebuilt", selector, QComboBox)
             if isinstance(selector, QComboBox):
@@ -187,9 +187,9 @@ class TestGatewaySettings(LoggedTestCase):
         direct = _DirectSettingsProvider.name
         gateway = _GatewaySettingsProvider.name
         cloud = _CloudSettingsProvider.name
-        for active, setting in ((gateway, 'disabled_gateways'), (cloud, 'disabled_cloud_providers')):
+        for active, visibility in ((gateway, {'enabled_gateways': []}), (cloud, {'disabled_cloud_providers': [cloud]})):
             with self.subTest(active=active):
-                model = ProjectDataModel(options=SettingsType({'provider': None, setting: [active]}))
+                model = ProjectDataModel(options=SettingsType({'provider': None, **visibility}))
                 panel = ProjectSettings()
                 panel.datamodel = model
                 panel.provider_list = [cloud, direct, gateway]
@@ -215,17 +215,39 @@ class TestGatewaySettings(LoggedTestCase):
         gateway = _GatewaySettingsProvider(SettingsType())
         direct = _DirectSettingsProvider(SettingsType())
         names = [direct.name, gateway.name]
-        options = Options({'provider': gateway.name, 'available_providers': names})
+        options = Options({'provider': gateway.name, 'available_providers': names, 'enabled_gateways': [gateway.name, 'Uninstalled Gateway']})
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, direct.name: direct})
         try:
             self.assertLoggedEqual("gateways sorted", [gateway.name], list(dialog.gateway_checkboxes))
-            self.assertLoggedTrue("gateway enabled by default", dialog.gateway_checkboxes[gateway.name].isChecked())
+            self.assertLoggedTrue("enabled gateway is checked", dialog.gateway_checkboxes[gateway.name].isChecked())
             dialog.gateway_checkboxes[gateway.name].setChecked(False)
             dialog.accept()
-            self.assertLoggedEqual("disabled gateways saved", [gateway.name], dialog.settings.get_str_list('disabled_gateways'))
+            self.assertLoggedEqual("gateway removed, name without a checkbox kept", ['Uninstalled Gateway'], dialog.settings.get_str_list('enabled_gateways'))
             self.assertLoggedEqual("selected provider remains available", direct.name, dialog.settings.get_str('provider'))
-            self.assertLoggedEqual("original options unchanged", [], options.get_str_list('disabled_gateways'))
+            self.assertLoggedEqual("original options unchanged", [gateway.name, 'Uninstalled Gateway'], options.get_str_list('enabled_gateways'))
+        finally:
+            dialog.deleteLater()
+            self.application.processEvents()
+
+    def test_gateway_offered_only_once_enabled(self) -> None:
+        gateway = _GatewaySettingsProvider(SettingsType())
+        direct = _DirectSettingsProvider(SettingsType())
+        options = Options({'provider': direct.name, 'available_providers': [direct.name, gateway.name], 'enabled_gateways': []})
+        with patch.object(SettingsDialog, '_refresh_transcription_providers'):
+            dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, direct.name: direct})
+        try:
+            checkbox = dialog.gateway_checkboxes[gateway.name]
+            self.assertLoggedFalse("gateway not enabled is unchecked", checkbox.isChecked())
+            selector = dialog.widgets.get('provider')
+            self.assertLoggedIsInstance("provider selector", selector, DropdownOptionWidget)
+            if not isinstance(selector, DropdownOptionWidget):
+                return
+            self.assertLoggedNotIn("gateway not offered", gateway.name, selector.values)
+            checkbox.setChecked(True)
+            self.assertLoggedIn("gateway offered once enabled", gateway.name, selector.values)
+            dialog.accept()
+            self.assertLoggedEqual("enabled gateway saved", [gateway.name], dialog.settings.get_str_list('enabled_gateways'))
         finally:
             dialog.deleteLater()
             self.application.processEvents()

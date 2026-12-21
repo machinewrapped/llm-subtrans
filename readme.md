@@ -122,7 +122,7 @@ The source runtime installer accepts Python 3.10 or later. Qwen runs in a worker
 **MOSS Local** runs MOSS-Transcribe-Diarize on your computer, and labels speakers. It returns short, closely timed segments without word timings. The first run downloads about 2 GB of model weights. MOSS needs its own environment, since it uses a newer Transformers than Qwen. For packaged builds, use **Set up MOSS...** in MOSS Local's settings, which installs Torch and the MOSS runtime into a separate environment. Source installs use `envmoss`.
 
 ## Installing from source
-If you want to use the command line tools or modify the program, you will need to have Python 3.10+ and pip installed on your system, then follow these steps.
+If you want to use the command line tools or modify the program, you will need to have Python 3.11+ and pip installed on your system, then follow these steps.
 
 Clone the LLM-Subtrans repository to your local machine using the following command or your preferred tool:
 
@@ -517,7 +517,7 @@ This project uses several useful libraries:
 - pysubs2 (https://github.com/tkarabela/pysubs2)
 - requests (https://github.com/psf/requests)
 - regex (https://github.com/mrabarnett/mrab-regex)
-- httpx (https://github.com/projectdiscovery/httpx)
+- httpx2 (https://github.com/pydantic/httpx2)
 - babel (https://github.com/python-babel/)
 
 Translation providers:

@@ -23,7 +23,7 @@ import sys
 from argparse import ArgumentParser, ArgumentTypeError, Namespace
 from dataclasses import dataclass
 
-import httpx
+import httpx2
 import regex
 
 from PySubtrans import init_options, init_project, init_translator
@@ -349,7 +349,7 @@ def Flatten(text : str) -> str:
 
 def AskJudge(prompt : str, args : Namespace) -> str:
     """Send one request to the judge's chat completions endpoint and return its reply."""
-    response = httpx.post(
+    response = httpx2.post(
         f"{args.judge_server.rstrip('/')}/chat/completions",
         headers={'Authorization': f"Bearer {args.judge_key}"},
         json={'model': args.judge_model, 'messages': [
@@ -402,7 +402,7 @@ def Judge(sites : list[Site], args : Namespace) -> tuple[dict[int, dict[str, str
         logging.info(f"Judging sites {first + 1}-{first + len(batch)} of {len(sites)}")
         try:
             reply = AskJudge(JUDGE_PROMPT.format(movie=movie, language=args.target_language, count=len(batch), items=items), args)
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             logging.error(f"Judge request failed for sites {first + 1}-{first + len(batch)}: {e}")
             continue
 

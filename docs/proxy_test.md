@@ -142,7 +142,7 @@ This automatically sets up the environment to trust the proxy's certificate.
    # Windows PowerShell
    $env:SSL_CERT_FILE = "$HOME\.mitmproxy\mitmproxy-ca-cert.pem"
    ```
-3. Run the translation again. The libraries (`httpx`, `aiohttp`, etc.) will now trust the proxy.
+3. Run the translation again. The libraries (`httpx2`, `aiohttp`, etc.) will now trust the proxy.
 
 **Solution B: Simple Connectivity Testing (No decryption)**
 If you only want to verify that the app *reaches* the proxy and don't need to see the JSON contents, run `mitmdump` with the `--ignore-hosts` flag:

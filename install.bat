@@ -52,7 +52,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Get Python version and check if it's 3.10 or higher
+REM Get Python version and check if it's 3.11 or higher
 for /f "tokens=2" %%i in ('python --version 2^>^&1') do set PYTHON_VERSION=%%i
 echo Python version: %PYTHON_VERSION%
 
@@ -63,12 +63,12 @@ for /f "tokens=1,2 delims=." %%a in ("%PYTHON_VERSION%") do (
 )
 
 if %MAJOR% lss 3 (
-    echo Detected Python version is less than 3.10.0. Please upgrade your Python version.
+    echo Detected Python version is less than 3.11.0. Please upgrade your Python version.
     pause
     exit /b 1
 )
-if %MAJOR% equ 3 if %MINOR% lss 10 (
-    echo Detected Python version is less than 3.10.0. Please upgrade your Python version.
+if %MAJOR% equ 3 if %MINOR% lss 11 (
+    echo Detected Python version is less than 3.11.0. Please upgrade your Python version.
     pause
     exit /b 1
 )

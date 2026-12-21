@@ -220,8 +220,8 @@ class OpenRouterProvider(TranslationProvider):
             return  # Cache already populated with current filter setting
             
         try:
-            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading httpx through the provider registration path.
-            import httpx
+            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the provider registration path.
+            import httpx2
 
             # Build URL with translation filter if enabled
             use_model_filter = self.settings.get_bool( 'only_translation_models', True)
@@ -236,7 +236,7 @@ class OpenRouterProvider(TranslationProvider):
             headers = {'Authorization': f"Bearer {self.api_key}"} if self.api_key else {}
 
             proxy_url = self.settings.get_str('proxy') or None
-            with httpx.Client(timeout=20, proxy=proxy_url) as client:
+            with httpx2.Client(timeout=20, proxy=proxy_url) as client:
                 result = client.get(url, headers=headers)
                 if result.is_error:
                     raise ValueError(_("Error fetching models: {status} {text}").format(

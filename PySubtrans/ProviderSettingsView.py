@@ -10,6 +10,8 @@ import logging
 from PySubtrans.SettingsType import SettingType, SettingsType
 from PySubtrans.Helpers.Localization import _
 
+_MISSING = object()
+
 
 class ProviderSettingsView(MutableMapping[str, SettingsType]):
     """Type-safe mutable view of provider settings"""
@@ -86,9 +88,29 @@ class ProviderSettingsView(MutableMapping[str, SettingsType]):
             return False
         return provider in provider_dict
     
+    # MutableMapping implements these by catching KeyError, which would make a missing provider an exception.
+    def get(self, provider : str, default : Any = None) -> Any:
+        """Return the provider's settings, or the default if there are none"""
+        return self[provider] if provider in self else default
+
+    def pop(self, provider : str, default : Any = _MISSING) -> Any:
+        """Remove and return the provider's settings, or the default if there are none"""
+        if provider in self:
+            settings = self[provider]
+            del self[provider]
+            return settings
+        if default is _MISSING:
+            raise KeyError(provider)
+        return default
+
+    def setdefault(self, provider : str, default : Any = None) -> Any:
+        """Return the provider's settings, storing the default first if there are none"""
+        if provider not in self:
+            self[provider] = default if default is not None else SettingsType()
+        return self[provider]
+
     def get_with_default(self, provider: str, default: SettingsType | None = None) -> SettingsType | None:
         """Get provider settings with optional default"""
-        try:
+        if provider in self:
             return self[provider]
-        except KeyError:
-            return default or SettingsType() if default is None else default
+        return default if default is not None else SettingsType()

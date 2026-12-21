@@ -115,7 +115,7 @@ class TestGatewaySettings(LoggedTestCase):
             if not isinstance(selector, DropdownOptionWidget):
                 return
             self.assertLoggedIn("gateway initially available", gateway.name, selector.values)
-            dialog.gateway_checkboxes[gateway.name].setChecked(False)
+            dialog.gateway_items[gateway.name].setCheckState(Qt.CheckState.Unchecked)
             selector = dialog.widgets.get('provider')
             self.assertLoggedIsInstance("provider selector after fallback", selector, DropdownOptionWidget)
             if not isinstance(selector, DropdownOptionWidget):
@@ -123,7 +123,7 @@ class TestGatewaySettings(LoggedTestCase):
             self.assertLoggedNotIn("disabled gateway removed", gateway.name, selector.values)
             self.assertLoggedEqual("selection switches to enabled provider", direct.name, selector.GetValue())
             self.assertLoggedEqual("provider form switches with selection", direct.name, dialog.translation_provider.name if dialog.translation_provider else None)
-            dialog.gateway_checkboxes[gateway.name].setChecked(True)
+            dialog.gateway_items[gateway.name].setCheckState(Qt.CheckState.Checked)
             self.assertLoggedIn("re-enabled gateway restored", gateway.name, selector.values)
             self.assertLoggedEqual("current selection preserved", direct.name, selector.GetValue())
             dialog.reject()
@@ -140,9 +140,9 @@ class TestGatewaySettings(LoggedTestCase):
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={cloud.name: cloud, direct.name: direct})
         try:
-            checkbox = dialog.cloud_provider_checkboxes[cloud.name]
-            self.assertLoggedTrue("cloud enabled by default", checkbox.isChecked())
-            checkbox.setChecked(False)
+            item = dialog.cloud_provider_items[cloud.name]
+            self.assertLoggedEqual("cloud enabled by default", Qt.CheckState.Checked, item.checkState())
+            item.setCheckState(Qt.CheckState.Unchecked)
             selector = dialog.widgets.get('provider')
             self.assertLoggedIsInstance("provider selector", selector, DropdownOptionWidget)
             if isinstance(selector, DropdownOptionWidget):
@@ -219,11 +219,11 @@ class TestGatewaySettings(LoggedTestCase):
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, direct.name: direct})
         try:
-            self.assertLoggedEqual("gateways sorted", [gateway.name], list(dialog.gateway_checkboxes))
-            self.assertLoggedTrue("enabled gateway is checked", dialog.gateway_checkboxes[gateway.name].isChecked())
-            dialog.gateway_checkboxes[gateway.name].setChecked(False)
+            self.assertLoggedEqual("gateways listed", [gateway.name], list(dialog.gateway_items))
+            self.assertLoggedEqual("enabled gateway is checked", Qt.CheckState.Checked, dialog.gateway_items[gateway.name].checkState())
+            dialog.gateway_items[gateway.name].setCheckState(Qt.CheckState.Unchecked)
             dialog.accept()
-            self.assertLoggedEqual("gateway removed, name without a checkbox kept", ['Uninstalled Gateway'], dialog.settings.get_str_list('enabled_gateways'))
+            self.assertLoggedEqual("gateway removed, name without a list item kept", ['Uninstalled Gateway'], dialog.settings.get_str_list('enabled_gateways'))
             self.assertLoggedEqual("selected provider remains available", direct.name, dialog.settings.get_str('provider'))
             self.assertLoggedEqual("original options unchanged", [gateway.name, 'Uninstalled Gateway'], options.get_str_list('enabled_gateways'))
         finally:
@@ -237,17 +237,48 @@ class TestGatewaySettings(LoggedTestCase):
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, direct.name: direct})
         try:
-            checkbox = dialog.gateway_checkboxes[gateway.name]
-            self.assertLoggedFalse("gateway not enabled is unchecked", checkbox.isChecked())
+            item = dialog.gateway_items[gateway.name]
+            self.assertLoggedEqual("gateway not enabled is unchecked", Qt.CheckState.Unchecked, item.checkState())
             selector = dialog.widgets.get('provider')
             self.assertLoggedIsInstance("provider selector", selector, DropdownOptionWidget)
             if not isinstance(selector, DropdownOptionWidget):
                 return
             self.assertLoggedNotIn("gateway not offered", gateway.name, selector.values)
-            checkbox.setChecked(True)
+            item.setCheckState(Qt.CheckState.Checked)
             self.assertLoggedIn("gateway offered once enabled", gateway.name, selector.values)
             dialog.accept()
             self.assertLoggedEqual("enabled gateway saved", [gateway.name], dialog.settings.get_str_list('enabled_gateways'))
+        finally:
+            dialog.deleteLater()
+            self.application.processEvents()
+
+    def test_information_shown_for_provider_not_enabled(self) -> None:
+        gateway = _GatewaySettingsProvider(SettingsType())
+        cloud = _CloudSettingsProvider(SettingsType())
+        direct = _DirectSettingsProvider(SettingsType())
+        options = Options({'provider': direct.name, 'available_providers': [cloud.name, direct.name, gateway.name], 'enabled_gateways': []})
+        with patch.object(SettingsDialog, '_refresh_transcription_providers'):
+            dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, cloud.name: cloud, direct.name: direct})
+        try:
+            info = dialog.provider_details_info
+            self.assertLoggedIsNotNone("information widget", info)
+            if info is None:
+                return
+
+            gateway_item = dialog.gateway_items[gateway.name]
+            gateway_list = gateway_item.listWidget()
+            placeholder = info.GetValue()
+            with patch.object(gateway, 'GetInformation', wraps=gateway.GetInformation) as gateway_information:
+                gateway_list.setCurrentItem(gateway_item)
+            self.assertLoggedEqual("gateway asked for its information", 1, gateway_information.call_count)
+            self.assertLoggedTrue("information widget updated", info.GetValue() != placeholder)
+            self.assertLoggedEqual("selecting does not enable", Qt.CheckState.Unchecked, gateway_item.checkState())
+
+            cloud_item = dialog.cloud_provider_items[cloud.name]
+            with patch.object(cloud, 'GetInformation', wraps=cloud.GetInformation) as cloud_information:
+                cloud_item.listWidget().setCurrentItem(cloud_item)
+            self.assertLoggedEqual("cloud provider asked for its information", 1, cloud_information.call_count)
+            self.assertLoggedIsNone("gateway list selection cleared", gateway_list.currentItem())
         finally:
             dialog.deleteLater()
             self.application.processEvents()

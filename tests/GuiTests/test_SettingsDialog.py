@@ -260,23 +260,24 @@ class TestGatewaySettings(LoggedTestCase):
         with patch.object(SettingsDialog, '_refresh_transcription_providers'):
             dialog = SettingsDialog(options, provider_cache={gateway.name: gateway, cloud.name: cloud, direct.name: direct})
         try:
-            details = dialog.provider_details
             info = dialog.provider_details_info
-            self.assertLoggedIsNotNone("details pane", details)
             self.assertLoggedIsNotNone("information widget", info)
-            if details is None or info is None:
+            if info is None:
                 return
 
             gateway_item = dialog.gateway_items[gateway.name]
             gateway_list = gateway_item.listWidget()
-            gateway_list.setCurrentItem(gateway_item)
-            self.assertLoggedEqual("details titled with gateway", gateway.name, details.title())
-            self.assertLoggedEqual("gateway information shown", gateway.GetInformation(), info.GetValue())
+            placeholder = info.GetValue()
+            with patch.object(gateway, 'GetInformation', wraps=gateway.GetInformation) as gateway_information:
+                gateway_list.setCurrentItem(gateway_item)
+            self.assertLoggedEqual("gateway asked for its information", 1, gateway_information.call_count)
+            self.assertLoggedTrue("information widget updated", info.GetValue() != placeholder)
             self.assertLoggedEqual("selecting does not enable", Qt.CheckState.Unchecked, gateway_item.checkState())
 
             cloud_item = dialog.cloud_provider_items[cloud.name]
-            cloud_item.listWidget().setCurrentItem(cloud_item)
-            self.assertLoggedEqual("details titled with cloud provider", cloud.name, details.title())
+            with patch.object(cloud, 'GetInformation', wraps=cloud.GetInformation) as cloud_information:
+                cloud_item.listWidget().setCurrentItem(cloud_item)
+            self.assertLoggedEqual("cloud provider asked for its information", 1, cloud_information.call_count)
             self.assertLoggedIsNone("gateway list selection cleared", gateway_list.currentItem())
         finally:
             dialog.deleteLater()

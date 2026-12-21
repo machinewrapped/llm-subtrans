@@ -86,8 +86,8 @@ class DeepSeekProvider(TranslationProvider):
             return []
 
         try:
-            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading httpx through the provider registration path.
-            import httpx
+            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the provider registration path.
+            import httpx2
 
             if not self.server_address:
                 logging.debug("No DeepSeek API base URL provided")
@@ -97,7 +97,7 @@ class DeepSeekProvider(TranslationProvider):
             headers = {'Authorization': f"Bearer {self.api_key}"} if self.api_key else {}
 
             proxy_url = self.settings.get_str_or_none('proxy')
-            with httpx.Client(timeout=15, proxy=proxy_url) as client:
+            with httpx2.Client(timeout=15, proxy=proxy_url) as client:
                 result = client.get(url, headers=headers)
                 if result.is_error:
                     raise ValueError(_("Error fetching models: {status} {text}").format(

@@ -7,7 +7,7 @@ name = "llm-subtrans"
 version = "1.8.1"
 description = "Subtitle translation tools using large language models"
 readme = "readme.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {file = "LICENSE"}
 dependencies = [
     "python-dotenv",
@@ -20,8 +20,8 @@ dependencies = [
     "requests",
     "setuptools",
     "certifi>=2026.10.19",
-    "httpx",
-    "httpx[socks]"
+    "httpx2",
+    "httpx2[socks]"
 ]
 
 [project.optional-dependencies]
@@ -50,7 +50,7 @@ namespaces = true
 [tool.pyright]
 include = ["PySubtrans", "GuiSubtrans", "scripts", "tests"]
 exclude = ["**/.*", "**/node_modules", "**/__pycache__", "dist", "build", "envsubtrans"]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 typeCheckingMode = "basic"
 venvPath = "."
 venv = "envsubtrans"

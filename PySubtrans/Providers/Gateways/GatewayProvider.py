@@ -252,8 +252,8 @@ class GatewayProvider(TranslationProvider):
             return  # Cache already populated
 
         try:
-            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading httpx through the provider registration path.
-            import httpx
+            # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the provider registration path.
+            import httpx2
 
             if not self.server_address:
                 logging.debug(f"No {self.name} server address provided")
@@ -264,7 +264,7 @@ class GatewayProvider(TranslationProvider):
             headers = {'Authorization': f"Bearer {self.api_key}"} if catalogue.requires_auth else {}
 
             proxy_url = self.settings.get_str('proxy') or None
-            with httpx.Client(timeout=20, proxy=proxy_url) as client:
+            with httpx2.Client(timeout=20, proxy=proxy_url) as client:
                 result = client.get(url, headers=headers, params=dict(catalogue.query))
                 if result.is_error:
                     raise ValueError(_("Error fetching models: {status} {text}").format(

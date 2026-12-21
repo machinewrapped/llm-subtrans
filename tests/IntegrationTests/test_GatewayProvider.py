@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.Attribution import APP_ATTRIBUTION_HEADERS
 from PySubtrans.Helpers.TestCases import LoggedTestCase
@@ -15,9 +15,9 @@ from PySubtrans.TranslationProvider import ProviderKind, TranslationProvider
 
 
 def _mock_catalogue(client_class, url : str, payload) -> None:
-    """Make the patched httpx.Client return a catalogue response."""
+    """Make the patched httpx2.Client return a catalogue response."""
     client = client_class.return_value.__enter__.return_value
-    client.get.return_value = httpx.Response(200, json=payload, request=httpx.Request('GET', url))
+    client.get.return_value = httpx2.Response(200, json=payload, request=httpx2.Request('GET', url))
 
 
 class TestGatewayRegistration(LoggedTestCase):
@@ -64,7 +64,7 @@ class TestGatewayCatalogue(LoggedTestCase):
     def test_id_prefix_groups_by_maker(self) -> None:
         provider = RequestyProvider(SettingsType({'api_key': 'test-key', 'model_family': 'openai'}))
 
-        with patch('httpx.Client') as client_class:
+        with patch('httpx2.Client') as client_class:
             _mock_catalogue(client_class, 'https://router.requesty.ai/v1/models', {'data': [
                 {'id': 'openai/gpt-4o-mini'},
                 {'id': 'anthropic/claude-sonnet-4-5'},
@@ -82,7 +82,7 @@ class TestGatewayCatalogue(LoggedTestCase):
     def test_field_family_with_required_fields(self) -> None:
         provider = OpperProvider(SettingsType({'api_key': 'test-key', 'model_family': 'google'}))
 
-        with patch('httpx.Client') as client_class:
+        with patch('httpx2.Client') as client_class:
             _mock_catalogue(client_class, 'https://api.opper.ai/v3/models', {'models': [
                 {'model': 'gemini-3.8-flash', 'pooled': True, 'type': 'llm', 'maker': {'slug': 'google'}},
                 {'model': 'gemini-3.8-flash', 'pooled': True, 'type': 'llm', 'maker': {'slug': 'google'}},

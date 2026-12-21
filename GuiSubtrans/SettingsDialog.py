@@ -2,7 +2,7 @@ import logging
 from collections.abc import Callable
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QTabWidget, QDialogButtonBox, QWidget, QFormLayout, QFrame, QMessageBox, QCheckBox, QScrollArea, QGridLayout, QGroupBox, QLabel)
-from GuiSubtrans.GuiHelpers import ClearForm, GetProviderDropdownValues, GetThemeNames, GetTranscriptionProviderDropdownValues
+from GuiSubtrans.GuiHelpers import ClearForm, GetProviderDropdownValues, GetThemeNames, GetTranscriptionProviderDropdownValues, IsProviderEnabled
 
 from GuiSubtrans.Widgets.ChatGPTSignInDialog import ChatGPTSignInDialog
 from GuiSubtrans.Widgets.OptionsWidgets import CreateOptionWidget, DropdownOptionWidget, OptionWidget, ParseOptionDefinition
@@ -188,8 +188,7 @@ class SettingsDialog(QDialog):
             self.SECTIONS['General']['instruction_file'] = instruction_files
 
         # Populate available providers
-        provider_values = GetProviderDropdownValues(options.available_providers, self.settings.get_str_list('disabled_gateways'),
-                                                    self.settings.get_str_list('disabled_cloud_providers'))
+        provider_values = GetProviderDropdownValues(options.available_providers, self.settings)
         self.SECTIONS[self.PROVIDER_SECTION]['provider'] = (provider_values, self.SECTIONS[self.PROVIDER_SECTION]['provider'][1])
 
         try:
@@ -363,28 +362,30 @@ class SettingsDialog(QDialog):
         """List cloud providers and gateways with their saved availability."""
         scroll = QScrollArea(self)
         scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setObjectName(self.GATEWAYS_SECTION)
-        content = QWidget(scroll)
+
+        # A frame, like the other tabs, so the theme styles it as a tab page
+        content = QFrame(scroll)
         layout = QVBoxLayout(content)
         description = QLabel(_("Choose which cloud providers and gateways appear in the translation provider lists."), content)
         description.setWordWrap(True)
         layout.addWidget(description)
 
-        for kind, title, setting, checkboxes in (
-            (ProviderKind.Gateway, _("Gateways"), 'disabled_gateways', self.gateway_checkboxes),
-            (ProviderKind.Platform, _("Cloud providers"), 'disabled_cloud_providers', self.cloud_provider_checkboxes),
+        for kind, title, checkboxes in (
+            (ProviderKind.Gateway, _("Gateways"), self.gateway_checkboxes),
+            (ProviderKind.Platform, _("Cloud providers"), self.cloud_provider_checkboxes),
         ):
             group = QGroupBox(title, content)
             grid = QGridLayout(group)
             grid.setHorizontalSpacing(24)
             grid.setVerticalSpacing(12)
-            disabled = set(self.settings.get_str_list(setting))
             providers = sorted((name for name in self.available_providers
                                 if TranslationProvider.get_provider_kind(name) == kind), key=str.casefold)
             columns = 3
             for index, name in enumerate(providers):
                 checkbox = QCheckBox(name, group)
-                checkbox.setChecked(name not in disabled)
+                checkbox.setChecked(IsProviderEnabled(name, self.settings))
                 checkboxes[name] = checkbox
                 checkbox.toggled.connect(self._on_gateway_selection_changed)
                 grid.addWidget(checkbox, index // columns, index % columns)
@@ -398,18 +399,19 @@ class SettingsDialog(QDialog):
 
     def _on_gateway_selection_changed(self) -> None:
         """Update the dialog's provider choices when a checkbox is toggled."""
-        for setting, checkboxes in (('disabled_gateways', self.gateway_checkboxes),
-                                    ('disabled_cloud_providers', self.cloud_provider_checkboxes)):
-            disabled = set(self.settings.get_str_list(setting))
-            disabled.difference_update(checkboxes)
-            disabled.update(name for name, checkbox in checkboxes.items() if not checkbox.isChecked())
-            self.settings[setting] = sorted(disabled, key=str.casefold)
+        # Gateways are opt-in and cloud providers opt-out.
+        # Names without a checkbox are kept, e.g. a gateway whose optional package is not installed.
+        for setting, checkboxes, listed_when in (('enabled_gateways', self.gateway_checkboxes, True),
+                                                 ('disabled_cloud_providers', self.cloud_provider_checkboxes, False)):
+            names = set(self.settings.get_str_list(setting))
+            names.difference_update(checkboxes)
+            names.update(name for name, checkbox in checkboxes.items() if checkbox.isChecked() == listed_when)
+            self.settings[setting] = sorted(names, key=str.casefold)
         self._refresh_gateway_provider_choices()
 
     def _refresh_gateway_provider_choices(self) -> None:
         """Refresh the provider selector and switch providers if necessary."""
-        values = GetProviderDropdownValues(self.available_providers, self.settings.get_str_list('disabled_gateways'),
-                                           self.settings.get_str_list('disabled_cloud_providers'))
+        values = GetProviderDropdownValues(self.available_providers, self.settings)
         schema = self.SECTIONS[self.PROVIDER_SECTION]['provider']
         self.SECTIONS[self.PROVIDER_SECTION]['provider'] = (values, schema[1])
         names = [value for value in values if isinstance(value, str)]

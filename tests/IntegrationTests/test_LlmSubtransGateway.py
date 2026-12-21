@@ -1,8 +1,8 @@
+import importlib
 import os
 import unittest
 from unittest.mock import patch
 
-from PySubtrans import Providers  # noqa: F401 - registers the providers
 from PySubtrans.TranslationProvider import ProviderKind, TranslationProvider
 from scripts.subtrans_common import ResolveGatewayProvider
 
@@ -13,6 +13,13 @@ class TestLlmSubtransRegisteredGateways(test_LlmSubtrans.LlmSubtransScriptTestCa
     """Checks --gateway against the real provider registry."""
 
     use_stub_providers = False
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        # get_providers() skips its own import if any TranslationProvider subclass is already loaded, e.g. a test double.
+        importlib.import_module('PySubtrans.Providers')
 
     def test_every_gateway_resolves_by_name(self):
         """Every registered gateway can be selected by name, including names with spaces."""

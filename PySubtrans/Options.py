@@ -366,7 +366,7 @@ class Options(SettingsType):
             directory = qwen_settings.pop('torch_installation_directory')
             qwen_settings.setdefault('qwen_installation_directory', directory)
 
-        if VersionNumberLessThan(self.version, 'v1.8.1'):
+        if VersionNumberLessThan(self.version, 'v1.9.0'):
             self._enable_configured_gateways()
 
         self._update_renamed_providers()

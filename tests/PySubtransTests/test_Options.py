@@ -581,10 +581,10 @@ class TestOptions(LoggedTestCase):
                 'Old Gateway Transcription': {'api_key': 'transcription-key'},
             },
             'enabled_gateways': ['Other Gateway', 'Old Gateway'],
-            'version': 'v1.8.1'
+            'version': 'v1.9.0'
         })
 
-        with patch.dict(PROVIDER_RENAMES, {'v1.9.0': {'Old Gateway': 'New Gateway'}}, clear=True):
+        with patch.dict(PROVIDER_RENAMES, {'v1.9.1': {'Old Gateway': 'New Gateway'}}, clear=True):
             options._update_version()
 
         self.assertLoggedEqual("provider", 'New Gateway', options.provider)

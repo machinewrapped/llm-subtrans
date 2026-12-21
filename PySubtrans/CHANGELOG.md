@@ -5,6 +5,21 @@ All notable changes to PySubtrans will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0]
+Changed: Python 3.11 or later is now required.
+
+Changed: HTTP requests now use `httpx2`, the `httpx` fork the provider SDKs depend on, in place of `httpx`. Certificates are verified against the operating system's certificate store instead of certifi's bundle. `SSL_CERT_FILE` still takes priority.
+
+Added MartLLM (formerly UberLLM), Impact Relay and Hopscotch as translation gateways. Gateway information now links to each provider's homepage, model catalogue, privacy policy and terms.
+
+Renamed providers are migrated automatically in saved settings and project files, even when releases are skipped.
+
+Added `--gateway` to `llm-subtrans` to translate through any registered gateway.
+
+Improved rate limit handling for OpenAI-compatible and Azure clients. Compound reset times such as `1m30s` and HTTP-date `Retry-After` values are understood. A requested wait over five minutes stops the run instead of blocking it. A 429 without a reset time retries with backoff, and `insufficient_quota` stops immediately.
+
+Reduced peak memory when splitting long scenes into batches.
+
 ## [1.8.0]
 Added MOSS Local transcription with speaker labels and streamed segments.
 

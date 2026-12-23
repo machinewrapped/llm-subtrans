@@ -215,7 +215,7 @@ llm-subtrans --gateway "Hopscotch" --model "z-ai/glm-5.3" -l Spanish input.srt
 
 | Setting | Environment variable |
 | --- | --- |
-| [API key](https://hopscotchlabs.ai/) | `HOPSCOTCH_API_KEY` |
+| [API key](https://platform.hopscotchlabs.ai/keys) | `HOPSCOTCH_API_KEY` |
 | [Model ID](https://hopscotchlabs.ai/models) | `HOPSCOTCH_MODEL` |
 | Streaming (`True` or `False`) | `HOPSCOTCH_STREAM_RESPONSES` |
 | Maximum output tokens | `HOPSCOTCH_MAX_TOKENS` |

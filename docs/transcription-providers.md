@@ -33,7 +33,7 @@ Decisions that are not obvious from the code:
 
 - **MAI Transcribe 2 is the reference** when checking another provider's text and timing. It is not a reference for speaker labels.
 - **MAI segments can be very long**, up to two minutes in one capture, so they still need to be split into lines. It also returns punctuation as separate timed words.
-- **Timing correction is off by default for every provider.** MAI does not need it. See [transcription-timing-correction.md](transcription-timing-correction.md).
+- **Timing correction is off by default for every provider.** MAI does not need it. See [transcription-tuning.md](transcription-tuning.md#principles).
 - **ElevenLabs is called without its SDK.** The SDK adds about 31 MB for a single multipart request. Returning early and collecting the result later needs a webhook configured on the user's account.
 - **Gemini accepts language codes outside its published table**, so an unlisted code is not an error.
 - **Fish Audio has no special support on OpenRouter.** In a November 2026 test its vendor options gave no structured speaker labels, and over a minute of dialogue was missing. The native Fish API was not tested.

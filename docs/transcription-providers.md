@@ -19,7 +19,7 @@ How the project uses each provider (requests, parsing, retries) is documented in
 | OpenAI `gpt-4o-transcribe-diarize` | Segments | Not checked | No, segment timings only | Yes |
 | Muse | Turns | Mostly | No, turn timings only | Yes, with diarization |
 
-MAI Transcribe 2 has given the best results in this project's testing, and is the default OpenRouter model. Its output is the reference to check other providers against, e.g. `transcription_tests/fist_of_fury_openrouter_fixed.vtt`.
+MAI Transcribe 2 has given the best results in this project's testing, and is the default OpenRouter model. Its output is the reference to check other providers against.
 
 ## OpenRouter
 
@@ -35,7 +35,7 @@ MAI Transcribe 2 has given the best results in this project's testing, and is th
 
 **Duplicated output.** Rarely, MAI returns the same utterance twice at the same times, once in Traditional Cantonese and once in Simplified Mandarin. The cause is not known. Whether a `yue` or `zh-HK` hint prevents it has not been tested.
 
-**ElevenLabs Scribe v2.** `elevenlabs/scribe-v2` was added to OpenRouter in October 2026. It was compared with MAI on Damo s01e06 (Korean, 62 minutes, with Jeolla dialect), in `test_transcriptions/damo/`.
+**ElevenLabs Scribe v2.** `elevenlabs/scribe-v2` was added to OpenRouter in October 2026. It was compared with MAI on Damo s01e06 (Korean, 62 minutes, with Jeolla dialect).
 - *Output.* One segment spanning the whole chunk, including silence, and a list of timed words with punctuation attached. Language is an ISO 639-3 code (`kor`).
 - *Diarization.* Requested with `{'elevenlabs': {'diarize': True}}` under `provider.options`. Words carry numeric speaker IDs. It split lines at speaker changes that MAI merged, e.g. `아니라.` / `나가 간다고…` at 53:18.
 - *Audio events.* Tagged inline by default, e.g. `[웃음]` and `[배경 음악]`. The client sends `tag_audio_events: false` unless the `audio_events` option is on, and OpenRouter passes it through. With tags on, each event is a single timed word, and 47 lines contained one, mostly at the start or end of a line of dialogue, in closed-caption style. Six lines were tags alone, capped at the 4 s line limit. Event timings span the sound, from 0.02 s up to 89 s for music under dialogue.
@@ -47,7 +47,6 @@ MAI Transcribe 2 has given the best results in this project's testing, and is th
 
 **Fish Audio Transcribe 1 Pro (3 November 2026).** Tested `fish-audio/transcribe-1-pro` on the first five minutes of `Interview With Sammo, Biao & Frankie (Prodigal Son).mkv`.
 The mixed English/Cantonese sample was sent as one 300-second, 16 kHz mono PCM WAV, with no language hint.
-Requests and raw responses are saved locally in `test_transcriptions/fish_audio_pro_interview/`; `baseline_comparison.json` records the comparison.
 
 - *Official diarization argument.* Top-level `diarize: true`, with `response_format: "verbose_json"` and `timestamp_granularities: ["word", "segment"]`, was rejected with HTTP 400 because the selected model does not support diarization.
   The public OpenRouter endpoint metadata also reported `supports_diarization: false`.
@@ -97,17 +96,17 @@ The model's accuracy and timing are described under OpenRouter, ElevenLabs Scrib
 
 **Word timings cover the transcript.** In the October 2026 captures of Fist of Fury and La Madre Muerta, and the September capture of Natural City, the words match the transcript almost entirely (median similarity 1.00). Many words have zero duration: 9% in the Fist of Fury capture and 5% in La Madre Muerta. These still have a usable start time.
 
-Until 24 September 2026 the client dropped zero-duration words, so captures made before then have none. Their word timings look partial (similarity 0.92–0.99), and replays of them do not reflect current output. This applies to `fist_of_fury_gemini.json` and `la_madre_muerta_gemini.json`; the `_oct` captures replace them.
+Until 24 September 2026 the client dropped zero-duration words, so captures made before then have none. Their word timings look partial (similarity 0.92–0.99), and replays of them do not reflect current output. This applies to the September captures of Fist of Fury and La Madre Muerta, which the October captures replace.
 
 **Punctuation varies.** Spanish captures have full stops. Some Cantonese captures have no punctuation at all. In the Fist of Fury capture, the scene at 4:15–4:55 is one unpunctuated run, `…不是嘛朱姐啊朱姐朱姐你有我死了朱姐啊朱姐开门先啦…`, where MAI has `唔係嘛？姑姐啊！姑姐！`. Gemini also misheard `姑姐` ("Auntie") as `朱姐` throughout. Words are sometimes glued together with no space, often at a speaker change, as in `Ánimo.Nadie`.
 
 **Silent omissions.** Gemini can leave out whole stretches of audio without any error or warning. Some 10–20 minute spans were 43–79% complete. The recommended maximum chunk length was cut from 20 to 15 minutes because of this, but a later test showed that chunk length only changes which stretches go missing. On one 20-minute passage, short chunks returned 760 characters and a long chunk 1,388, where MAI returned 4,262.
 
-The same film transcribed again in October 2026 (`fist_of_fury_gemini_oct.json`) returned 7,727 spoken characters, where MAI returned 13,014. The first 10 minutes, most of 25–35 minutes and nearly all of 80–95 minutes are missing. The September capture of the same film was missing different stretches.
+The same film transcribed again in October 2026 returned 7,727 spoken characters, where MAI returned 13,014. The first 10 minutes, most of 25–35 minutes and nearly all of 80–95 minutes are missing. The September capture of the same film was missing different stretches.
 
 **Degenerate output.** Seen in real captures:
 - A chunk of about 7 minutes returned no text or words, and reported success.
-- Repetition loops. The third chunk of `fist_of_fury_gemini.json` (35:51–55:00) repeats the same short lines dozens of times.
+- Repetition loops. The third chunk of a September capture of Fist of Fury (35:51–55:00) repeats the same short lines dozens of times.
 - Latin-script text leaking into non-Latin transcripts, and duplicated blocks.
 
 A safety filter was suggested as a cause, but the raw responses showed no safety signal.

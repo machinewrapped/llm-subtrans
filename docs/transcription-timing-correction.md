@@ -17,8 +17,8 @@ Full stops do not end a part the way `?`, `!` and `。` do, but they are not ign
 No reason for this was recorded when it was written. The sentence-end set arrived with the first transcription commit (35a1bb3), and d6fc4b7 called a period "not a hard boundary" without saying why. The reason now comes from testing hard full-stop boundaries twice:
 
 - **#459:** blind assessment split 2–2. The complaints were lines too fast to read, short sentences stranded at the 0.8 s minimum, and glued text.
-- **With the correction at 0.7:** two 25-minute windows of La Madre Muerta, two Haiku assessors each, compared `main` against full stops. `main` won 3–1. The work is kept in a git stash, "transcription-full-stops".
-- **The same pair, assessed by Codex (`gpt-6-luna`):** it preferred full stops in both windows, with medium confidence on the early one and low on the late one. It liked each sentence having its own cue, such as `No hay prisa.` at 00:06:40 and `Mañana.` at 01:22:18. It also flagged the misplaced `Ánimo` described below, and a cue in full stops that ends mid-phrase after `no me` at 00:12:40. The files are in `transcription_tests/assess/round12`, with the key in `round12_key.json`.
+- **With the correction at 0.7:** two 25-minute windows of La Madre Muerta, two Haiku assessors each, compared `main` against full stops. `main` won 3–1.
+- **The same pair, assessed by Codex (`gpt-6-luna`):** it preferred full stops in both windows, with medium confidence on the early one and low on the late one. It liked each sentence having its own cue, such as `No hay prisa.` at 00:06:40 and `Mañana.` at 01:22:18. It also flagged the misplaced `Ánimo` described below, and a cue in full stops that ends mid-phrase after `no me` at 00:12:40.
 
 The correction fixed the timing, but two problems remained, and neither is about timing:
 
@@ -33,7 +33,7 @@ Two concerns about full stops were also raised on #459, and still apply to any u
 
 The measure is a line's duration against `EstimateSpeechSeconds(text)`, never a characters-per-second rate. The estimate already allows for the script: syllabic characters take 0.2 s each, other alphanumerics 0.07 s.
 
-The syllabic rate is a median, so about half of all real lines are shorter than their estimate. The useful signal is the tail. The captures in `transcription_tests/` were replayed with `scripts/replay_transcription.py` at the builder defaults:
+The syllabic rate is a median, so about half of all real lines are shorter than their estimate. The useful signal is the tail. Captures from three providers were replayed with `scripts/replay_transcription.py` at the builder defaults:
 
 | Capture | Lowest 1% | Lowest 5% | Lowest 10% | Lines below 0.5× |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ Qwen's lines under 0.5× bottom out at 34 whatever the factor. They are the late
 
 ## Other findings
 
-- **Fist of Fury Gemini captures:** several chunks are unpunctuated rather than broken, and should be judged by repeated character n-grams, not repeated sentences. The third chunk of `fist_of_fury_gemini.json` (35:51–55:00) is a repetition loop. The first chunk of `fist_of_fury_gemini_presort_fix.json` holds 85 characters for 18 minutes. `fist_of_fury_gemini_first20.json` is too sparse to use.
+- **Fist of Fury Gemini captures:** several chunks are unpunctuated rather than broken, and should be judged by repeated character n-grams, not repeated sentences. In one, the third chunk (35:51–55:00) is a repetition loop. In another, the first chunk holds 85 characters for 18 minutes. A capture of only the first 20 minutes is too sparse to use.
 - **Qwen late starts:** text before the first word the aligner matched should move the start earlier (`TranscriptCutter._fill_sparse_parts`), but here it does not move it far enough. This needs its own investigation.
 - **The fixed word guards:** `_timing_words` drops words over 8× their estimate from timing, and `_capped_word` caps words at 4×. Both came in with cf51b22 for runaway spans seen in Gemini and Qwen, but apply to every provider, and the drop was not assessed separately from the cap.
 - **Glued full stops:** Gemini writes `Ánimo.Nadie debía saber nada.` with no space at a speaker change. Treating a full stop followed by a capital as a sentence end was rejected, since it cannot be told apart from an acronym, a URL or a version number.
@@ -120,7 +120,7 @@ Qwen's lines under 0.5× bottom out at 34 whatever the factor. They are the late
 ## Reproducing
 
 ```text
-.\envsubtrans\Scripts\python.exe scripts/replay_transcription.py transcription_tests/la_madre_muerta_gemini.json --quiet --compare timing_correction_factor 0.0 0.6 0.7
+.\envsubtrans\Scripts\python.exe scripts/replay_transcription.py capture.json --quiet --compare timing_correction_factor 0.0 0.6 0.7
 ```
 
 The report counts lines shorter than their speech estimate, and flags each one `[fast]` without `--quiet`. The captures above predate recorded line settings, so they replay with the current options and each provider's defaults. See [transcription-tuning.md](transcription-tuning.md) for capturing and replaying transcriptions.

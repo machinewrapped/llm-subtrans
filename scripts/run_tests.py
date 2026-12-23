@@ -16,7 +16,7 @@ import regex
 base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, base_path)
 
-from PySubtrans.Helpers.Tests import ReportBlockedTempFailures, create_logfile, end_logfile, separator
+from PySubtrans.Helpers.Tests import FindSubtitleFiles, ReportBlockedTempFailures, create_logfile, end_logfile, separator
 from tests.unit_tests import discover_tests
 
 total_run = 0
@@ -381,6 +381,12 @@ def run_functional_tests(tests_directory, subtitles_directory, results_directory
     global total_run, total_failures
     test_files_run = 0
     test_files_failed = 0
+
+    # The subtitles are not part of the repository, so there may not be any
+    if not FindSubtitleFiles(subtitles_directory):
+        summary_lines.append(f"  {'Functional':<16} | SKIPPED (no files in test_subtitles)")
+        return test_files_run, test_files_failed
+
     for filename in os.listdir(tests_directory):
         if test_name and filename != f"{test_name}.py":
             continue

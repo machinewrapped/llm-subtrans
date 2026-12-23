@@ -247,7 +247,6 @@ class NewProjectSettings(QDialog):
 
     def _wait_for_threads(self):
         if self.preview_threads:
-            QThread.msleep(500)
             with QMutexLocker(self.preview_mutex):
                 for thread in self.preview_threads:
                     thread.update_preview.disconnect(self._update_preview_widget)

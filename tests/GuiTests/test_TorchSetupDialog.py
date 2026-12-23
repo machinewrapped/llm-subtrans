@@ -79,6 +79,12 @@ class TestTorchSetupSelection(LoggedTestCase):
         self.runtime = replace(QWEN_RUNTIME, needs_runtime=self.needs_qwen_runtime,
                                dependency_pip_arguments=self.dependency_pip_arguments, find_existing=lambda: None)
 
+        # Real detection runs nvidia-smi for every dialog, which is slow and depends on the machine
+        hardware = HardwareDetection('Test GPU', 'https://download.pytorch.org/whl/cu130', True, hardware_detected=True)
+        detection = patch('GuiSubtrans.Widgets.TorchSetupDialog.DetectHardware', return_value=hardware)
+        detection.start()
+        self.addCleanup(detection.stop)
+
     def _new_dialog(self) -> TorchSetupDialog:
         """Create a dialog for the test runtime."""
         return TorchSetupDialog(runtime=self.runtime)

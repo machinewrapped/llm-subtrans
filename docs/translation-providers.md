@@ -3,7 +3,7 @@
 ## Choose a provider
 
 - **[Model Providers](#model-providers)** ([Anthropic](#anthropic), [DeepSeek](#deepseek), [Google Gemini](#google-gemini), [Mistral](#mistral), [OpenAI](#openai))
-- **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate))
+- **[Gateways](#gateways)** ([API Route](#api-route), [Atlara](#atlara), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate))
 - **[Platforms](#platforms)** ([Amazon Bedrock](#amazon-bedrock), [OpenAI Azure](#openai-azure))
 - **[Custom Server](#custom-server)** (a local model, or any server with an OpenAI-compatible API)
 
@@ -162,6 +162,25 @@ llm-subtrans --gateway "API Route" --model "gpt-6.1-sol" -l Spanish input.srt
 | Server override | `API_ROUTE_SERVER_ADDRESS` |
 
 The default server is `https://global.api-route.com/`. If you set `API_ROUTE_SERVER_ADDRESS` to a different server, use its URL without the trailing `/v1`. LLM-Subtrans adds `/v1/chat/completions` to the address.
+
+### Atlara
+
+**Provider name** `Atlara`
+
+[Terms](https://atlara.ai/terms) · [Privacy policy](https://atlara.ai/privacy)
+
+Atlara is a local-first, OpenAI-compatible API: one key serves open models (DeepSeek, GLM, Qwen) and Claude, GPT and Gemini. Enter your API key in **Provider Settings**; the **Model** list shows its chat models. Model IDs are case-sensitive and used as listed, with or without a vendor prefix.
+
+```sh
+llm-subtrans --gateway "Atlara" --model "DeepSeek-V4.1-Flash" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://cloud.atlara.ai/) | `ATLARA_API_KEY` |
+| [Model ID](https://cloud.atlara.ai/docs) | `ATLARA_MODEL` |
+| Streaming (`True` or `False`) | `ATLARA_STREAM_RESPONSES` |
+| Server override | `ATLARA_SERVER_ADDRESS` |
 
 ### Atlas Cloud
 

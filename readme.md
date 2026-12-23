@@ -64,6 +64,7 @@ Hosted gateways give you access to models from multiple vendors with a single AP
 The GUI offers OpenRouter by default. Enable other gateways on the **Gateways** tab of **Settings**.
 
 - [API Route](https://www.api-route.com/docs/quickstart) is run by an independent developer.
+- [Atlara](https://atlara.ai/) is a local-first API: its desktop app runs open models on your own computer, and the same key serves open and proprietary models in the cloud, paid from prepaid credits.
 - [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
 - [Hopscotch](https://hopscotchlabs.ai/) is based in Canada and routes to models from many providers with one key.

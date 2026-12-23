@@ -59,8 +59,9 @@ def _check_pyright_available() -> bool:
 def _run_pyright(base_path: str) -> tuple[bool, dict|None]:
     """Run pyright and return (success, json_result)."""
     try:
+        # Passing a path would override the include list in pyproject.toml and check untracked folders too
         result = subprocess.run(
-            [sys.executable, "-m", "pyright", "--outputjson", base_path],
+            [sys.executable, "-m", "pyright", "--outputjson"],
             capture_output=True,
             text=True,
             timeout=300,  # 5 minutes

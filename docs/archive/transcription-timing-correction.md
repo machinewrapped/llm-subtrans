@@ -1,5 +1,7 @@
 # Transcription Timing Correction: Findings
 
+**Archived.** This is a record of an investigation in September 2026, and is not kept up to date. See [transcription-tuning.md](../transcription-tuning.md) for the current guidance.
+
 This records what was learned about lines that are too short for their text, while working on [#460](https://github.com/machinewrapped/llm-subtrans/issues/460). It explains why `timing_correction_factor` works the way it does, and why it defaults to 0.
 
 ## Background
@@ -123,4 +125,4 @@ Qwen's lines under 0.5× bottom out at 34 whatever the factor. They are the late
 .\envsubtrans\Scripts\python.exe scripts/replay_transcription.py capture.json --quiet --compare timing_correction_factor 0.0 0.6 0.7
 ```
 
-The report counts lines shorter than their speech estimate, and flags each one `[fast]` without `--quiet`. The captures above predate recorded line settings, so they replay with the current options and each provider's defaults. See [transcription-tuning.md](transcription-tuning.md) for capturing and replaying transcriptions.
+The report counts lines shorter than their speech estimate, and flags each one `[fast]` without `--quiet`. The captures above predate recorded line settings, so they replay with the current options and each provider's defaults. See [transcription-tuning.md](../transcription-tuning.md) for capturing and replaying transcriptions.

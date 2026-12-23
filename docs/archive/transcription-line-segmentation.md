@@ -1,5 +1,7 @@
 # Transcription Line Segmentation
 
+**Archived.** This is a record of an investigation in September 2026, and is not kept up to date. See [transcription-tuning.md](../transcription-tuning.md) for the current guidance.
+
 Transcribed Korean runs to lines too long to read, and the translation inherits them, because each source cue becomes one translated cue (#477). This document covers how lines were built, the levers tried and what they showed, and the change made: every sentence end, full stops included, now starts a new line.
 
 The evidence comes from MAI Transcribe 2 and Gemini captures, replayed against the line builder with prototype variants patched in, and judged blind by Codex (`gpt-6-luna`).

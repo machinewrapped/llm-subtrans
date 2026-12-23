@@ -1,7 +1,8 @@
+import math
 import os
 from PySubtrans.SubtitleBatcher import SubtitleBatcher
 from PySubtrans.Subtitles import Subtitles
-from PySubtrans.Helpers.Tests import RunTestOnAllSubtitleFiles, separator
+from PySubtrans.Helpers.Tests import FindBatchingErrors, RunTestOnAllSubtitleFiles, separator
 
 def analyze_scenes(scenes):
     num_scenes = len(scenes)
@@ -35,6 +36,10 @@ def batcher_test(subtitles: Subtitles, logger, options):
     except Exception as e:
         raise Exception(f"Error in batcher.BatchSubtitles: {e}")
 
+    errors = FindBatchingErrors(subtitles.originals, scenes, batcher)
+    if errors:
+        raise Exception(f"Invalid batches: {'; '.join(errors)}")
+
     # Analyze scenes
     num_scenes, num_batches_list, largest_batch_list, smallest_batch_list, avg_batch_list = analyze_scenes(scenes)
 
@@ -43,10 +48,14 @@ def batcher_test(subtitles: Subtitles, logger, options):
     total_smallest = min(smallest_batch_list)
     total_avg = sum(avg_batch_list) / num_scenes
 
+    # For comparison only: splitting at natural pauses often needs more batches than this
+    fewest_possible = sum(math.ceil(scene.linecount / batcher.max_batch_size) for scene in scenes)
+
     logger.info(separator)
     logger.info(f"Total (min {options['min_batch_size']}, max {options['max_batch_size']}, scene {options['scene_threshold']})")
     logger.info(separator)
     logger.info(f"{'Total Batches':<25}{total_batches:<10}")
+    logger.info(f"{'Fewest Possible Batches':<25}{fewest_possible:<10}")
     logger.info(f"{'Total Largest Batch':<25}{total_largest:<10}")
     logger.info(f"{'Total Smallest Batch':<25}{total_smallest:<10}")
     logger.info(f"{'Average Batch Size':<25}{total_avg:<10.2f}")

@@ -66,7 +66,8 @@ class SubtitleBatcher:
 
     def _split_lines(self, lines : list[SubtitleLine]) -> list[list[SubtitleLine]]:
         """
-        Divide the lines at the largest gap until there is no batch larger than the maximum batch size
+        Divide the lines at the largest gap until there is no batch larger than the maximum batch size.
+        If several gaps are equally large, choose the one that gives the fewest, most even batches.
         """
         # SubtitleBuilder calls this directly, so check here too: the split cannot progress if min exceeds max
         self._check_batch_sizes()
@@ -85,7 +86,9 @@ class SubtitleBatcher:
                 continue
 
             # Find the longest gap starting from the min_batch_size index
-            longest_gap : timedelta = timedelta(seconds=0)
+            no_gap : timedelta = timedelta(seconds=0)
+            longest_gap : timedelta = no_gap
+            tied_indexes : list[int] = []
             split_index : int = start + self.min_batch_size
             last_split_index : int = end - self.min_batch_size
 
@@ -97,16 +100,51 @@ class SubtitleBatcher:
                     if lines[i - 1].end is None:
                         raise ValueError(f"Line {lines[i - 1].number} has no end time.")
 
-                    gap : timedelta = lines[i].start - lines[i - 1].end
+                    # Overlapping lines are no closer together than lines that touch
+                    gap : timedelta = max(lines[i].start - lines[i - 1].end, no_gap)
                     if gap > longest_gap:
                         longest_gap = gap
-                        split_index = i
+                        tied_indexes = [i]
+                    elif gap == longest_gap:
+                        tied_indexes.append(i)
+
+                split_index = self._choose_split_index(tied_indexes, start, end)
 
             # Push the right part first so the left part is split first
             ranges.append((split_index, end))
             ranges.append((start, split_index))
 
         return batches
+
+    def _choose_split_index(self, indexes : list[int], start : int, end : int) -> int:
+        """
+        Choose the index that divides a range into the fewest batches, as close to equal in size as possible
+        """
+        if len(indexes) == 1:
+            return indexes[0]
+
+        num_lines = end - start
+        fewest_batches = self._count_batches(num_lines)
+
+        def rank(index : int) -> tuple[int, int, int]:
+            left = index - start
+            right = end - index
+            batch_count = self._count_batches(left) + self._count_batches(right)
+
+            # Distance from a multiple of the equal share, scaled by the batch count to stay in integers
+            remainder = left * fewest_batches % num_lines
+            unevenness = min(remainder, num_lines - remainder)
+
+            # Splitting near the middle leaves less to search again
+            return batch_count, unevenness, abs(left - right)
+
+        return min(indexes, key=rank)
+
+    def _count_batches(self, num_lines : int) -> int:
+        """
+        The fewest batches that can hold a number of lines
+        """
+        return -(-num_lines // self.max_batch_size)
 
     def _check_batch_sizes(self) -> None:
         """

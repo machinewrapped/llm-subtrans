@@ -124,7 +124,7 @@ Media transcription lives in `PySubtrans/Transcription/`:
 - `TranscriptionLineBuilder` assembles timed subtitle lines. `TranscriptCutter`, `UtteranceSplitter`, `WordAlignment`, and `LineMerger` support segmentation, timing, and line assembly.
 - `TranscriptionCoordinator` plans chunks, calls the selected provider client, handles resume, abort and failure, and reports outcomes and progress. It can also process streamed segments as they arrive.
 
-The package-root helpers `init_transcription` and `transcribe_media`, which `scripts/transcribe.py` uses, and the GUI's `TranscribeMediaCommand` drive the same coordinator. See [transcription-tuning.md](transcription-tuning.md) for capture and replay tools, [transcription-providers.md](transcription-providers.md) for provider behavior, and [torch-packaging.md](torch-packaging.md) for runtime packaging.
+The package-root helpers `init_transcription` and `transcribe_media`, which `scripts/transcribe.py` uses, and the GUI's `TranscribeMediaCommand` drive the same coordinator. See [transcription-tuning.md](transcription-tuning.md) for capture and replay tools, [transcription-providers.md](transcription-providers.md) for choosing a provider and the decisions behind each integration, and [torch-packaging.md](torch-packaging.md) for runtime packaging.
 
 ## Command-Line Architecture
 

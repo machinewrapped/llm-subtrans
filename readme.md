@@ -107,6 +107,8 @@ Speaker labels are passed to the translator with each line, which may help it in
 
 From the GUI, click **Transcribe Audio** in the toolbar (Ctrl+R) to open a separate dialog for transcription, or drag a media file onto the main window. A successful result will be opened as a translation project upon completion.
 
+See [Transcription Providers](docs/transcription-providers.md) for help choosing a provider or fixing a poor result.
+
 ### Cloud transcription services
 * **OpenRouter**: Provides several speech-to-text models, e.g. the excellent MAI Transcribe 2, ElevenLabs Scribe v2, DeepGram and Grok.
 * **ElevenLabs**: Scribe v2 with word timestamps and speaker diarization.

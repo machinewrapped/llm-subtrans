@@ -4,6 +4,7 @@ import json
 import logging
 import time
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     import httpx2
@@ -33,7 +34,7 @@ class CustomClient(TranslationClient):
             self.headers['Authorization'] = f"Bearer {self.api_key}"
 
         self._emit_info(_("Translating with server at {server_address}{endpoint}").format(
-            server_address=self.server_address, endpoint=self.endpoint
+            server_address=self.base_url, endpoint=self.endpoint
         ))
 
         if self.proxy_url:
@@ -49,6 +50,27 @@ class CustomClient(TranslationClient):
     @property
     def endpoint(self) -> str|None:
         return self.settings.get_str_or_none('endpoint')
+
+    @property
+    def base_url(self) -> str|None:
+        """
+        The server address that requests are sent to.
+        Servers often give their address with the API version included, e.g. http://localhost:8000/v1.
+        If the endpoint starts with the same path segment, it is dropped from the address so requests do not go to /v1/v1/...
+        """
+        server_address = self.server_address
+        endpoint = self.endpoint
+        if not server_address or not endpoint:
+            return server_address
+
+        first_segment = endpoint.strip().lstrip('/').split('/', 1)[0]
+        address = server_address.strip().rstrip('/')
+        address_path = urlsplit(address).path
+
+        if first_segment and address_path.endswith(f"/{first_segment}"):
+            return address[:-len(first_segment) - 1]
+
+        return server_address
 
     @property
     def proxy_url(self) -> str|None:
@@ -126,11 +148,12 @@ class CustomClient(TranslationClient):
                 request_body = self._generate_request_body(request, temperature)
                 logging.debug(f"Request Body:\n{request_body}")
 
-                if self.server_address is None or self.endpoint is None:
+                base_url = self.base_url
+                if base_url is None or self.endpoint is None:
                     raise TranslationImpossibleError(_("Server address or endpoint is not set"))
 
                 self.client = httpx2.Client(
-                    base_url=self.server_address,
+                    base_url=base_url,
                     follow_redirects=True,
                     timeout=self.timeout,
                     headers=self.headers,
@@ -156,7 +179,7 @@ class CustomClient(TranslationClient):
                 last_error = e
                 if not self.aborted:
                     self._emit_error(_("Failed to connect to server at {server_address}{endpoint}: {error}").format(
-                        server_address=self.server_address, endpoint=self.endpoint, error=e
+                        server_address=self.base_url, endpoint=self.endpoint, error=e
                     ))
 
             except httpx2.NetworkError as e:

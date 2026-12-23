@@ -57,6 +57,7 @@ class CustomClient(TranslationClient):
         The server address that requests are sent to.
         Servers often give their address with the API version included, e.g. http://localhost:8000/v1.
         If the endpoint starts with the same path segment, it is dropped from the address so requests do not go to /v1/v1/...
+        The address ends with a slash only if the endpoint does not start with one, so the two can be joined directly.
         """
         server_address = self.server_address
         endpoint = self.endpoint
@@ -68,9 +69,9 @@ class CustomClient(TranslationClient):
         address_path = urlsplit(address).path
 
         if first_segment and address_path.endswith(f"/{first_segment}"):
-            return address[:-len(first_segment) - 1]
+            address = address[:-len(first_segment) - 1]
 
-        return server_address
+        return address if endpoint.startswith('/') else f"{address}/"
 
     @property
     def proxy_url(self) -> str|None:

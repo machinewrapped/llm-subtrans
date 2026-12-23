@@ -94,7 +94,8 @@ class TestCustomClientServerAddress(LoggedTestCase):
         test_cases = [
             ("http://localhost:8000/v1", "/v1/chat/completions", "http://localhost:8000"),
             ("http://localhost:8000/v1/", "/v1/chat/completions", "http://localhost:8000"),
-            ("http://localhost:1234/v1", "v1/completions", "http://localhost:1234"),
+            ("http://localhost:8000/v1/", "v1/chat/completions", "http://localhost:8000/"),
+            ("http://localhost:1234/v1", "v1/completions", "http://localhost:1234/"),
             ("https://example.com/proxy/v1", "/v1/chat/completions", "https://example.com/proxy"),
         ]
 
@@ -103,6 +104,15 @@ class TestCustomClientServerAddress(LoggedTestCase):
                 base_url = self._base_url_for(server_address, endpoint)
 
                 self.assertLoggedEqual("base url", expected, base_url, input_value=(server_address, endpoint))
+
+    def test_server_address_joins_endpoint_with_one_slash(self) -> None:
+        """The address and endpoint are separated by exactly one slash, however they were entered."""
+        for server_address in ("http://localhost:1234", "http://localhost:1234/"):
+            for endpoint in ("/v1/chat/completions", "v1/chat/completions"):
+                with self.subTest(server_address=server_address, endpoint=endpoint):
+                    url = self._base_url_for(server_address, endpoint) + endpoint
+
+                    self.assertLoggedEqual("joined url", "http://localhost:1234/v1/chat/completions", url, input_value=(server_address, endpoint))
 
     def test_other_server_addresses_are_unchanged(self) -> None:
         """Addresses without a duplicated segment are passed through as configured."""

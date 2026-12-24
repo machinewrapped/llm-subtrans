@@ -142,6 +142,25 @@ The GUI offers OpenRouter by default. To use another gateway, enable it on the *
 
 On the command line, `llm-subtrans` uses OpenRouter by default. To use another gateway, pass its **Provider name** to `--gateway`, as shown below. Quote names containing spaces.
 
+### AIGROW
+
+**Provider name** `AIGROW`
+
+[Terms](https://aigrow.gg/terms) · [Privacy policy](https://aigrow.gg/privacy)
+
+Use the ID as listed, without a vendor prefix. Models are paid from prepaid credit. The list leaves out image and video models. It also leaves out Claude Opus 5.6 and Claude Sonnet 5.6, which refuse a temperature below 1.
+
+```sh
+llm-subtrans --gateway "AIGROW" --model "claude-haiku-5.5" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://aigrow.gg/dashboard/api) | `AIGROW_API_KEY` |
+| [Model ID](https://aigrow.gg/ai-api#prices) | `AIGROW_MODEL` |
+| Streaming (`True` or `False`) | `AIGROW_STREAM_RESPONSES` |
+| Server override | `AIGROW_SERVER_ADDRESS` |
+
 ### API Route
 
 **Provider name** `API Route`

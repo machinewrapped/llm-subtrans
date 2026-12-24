@@ -63,6 +63,7 @@ Hosted gateways give you access to models from multiple vendors with a single AP
 
 The GUI offers OpenRouter by default. Enable other gateways on the **Gateways** tab of **Settings**.
 
+- [AIGROW](https://aigrow.gg/ai-api) is an independent reseller that uses prepaid credit. It is based in the US, with its servers hosted in Germany.
 - [API Route](https://www.api-route.com/docs/quickstart) is run by an independent developer.
 - [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.

@@ -1,3 +1,4 @@
+import logging
 from unittest.mock import patch
 
 import httpx2
@@ -201,3 +202,75 @@ class TestGatewayClient(LoggedTestCase):
         self.assertLoggedEqual("environment key", 'environment-key', provider.api_key)
         self.assertLoggedEqual("environment model", 'environment-model', provider.selected_model)
         self.assertLoggedEqual("explicit setting wins", 'explicit-key', explicit.api_key)
+
+
+class TestGatewayCacheAndErrorHandling(LoggedTestCase):
+    """Cached model lists refresh when connection settings change, and 200 error envelopes fail cleanly."""
+
+    def test_updating_api_key_or_server_address_invalidates_cached_models(self) -> None:
+        provider = RequestyProvider(SettingsType({'api_key': 'key-one', 'model_family': 'openai'}))
+        first_response = httpx2.Response(
+            200,
+            json={'data': [{'id': 'openai/gpt-4o-mini'}]},
+            request=httpx2.Request('GET', 'https://router.requesty.ai/v1/models'),
+        )
+        second_response = httpx2.Response(
+            200,
+            json={'data': [{'id': 'openai/gpt-5.4'}, {'id': 'anthropic/claude-sonnet-4-6'}]},
+            request=httpx2.Request('GET', 'https://router.requesty.ai/v1/models'),
+        )
+        mirror_response = httpx2.Response(
+            200,
+            json={'data': [{'id': 'openai/gpt-5.4-mini'}]},
+            request=httpx2.Request('GET', 'https://mirror.example/v1/models'),
+        )
+
+        with patch('httpx2.Client') as client_class:
+            client = client_class.return_value.__enter__.return_value
+            client.get.side_effect = [first_response, second_response, mirror_response]
+
+            initial_models = provider.GetAvailableModels()
+            self.assertLoggedEqual("initial models", ['gpt-4o-mini'], initial_models)
+            self.assertLoggedEqual("first call count", 1, client.get.call_count)
+
+            # Changing model_family alone reuses the populated catalogue cache without fetching again
+            provider.UpdateSettings(SettingsType({'model_family': 'openai'}))
+            self.assertLoggedEqual("cached models reused", ['gpt-4o-mini'], provider.GetAvailableModels())
+            self.assertLoggedEqual("still one fetch", 1, client.get.call_count)
+
+            # Updating api_key clears the stale cache and fetches with the new credential
+            provider.UpdateSettings(SettingsType({'api_key': 'key-two'}))
+            self.assertLoggedEqual("cache cleared on key update", {}, provider._cached_models)
+            refreshed_models = provider.GetAvailableModels()
+            self.assertLoggedEqual("refreshed models", ['gpt-5.4'], refreshed_models)
+            self.assertLoggedEqual("refreshed all models", ['anthropic/claude-sonnet-4-6', 'openai/gpt-5.4'], provider.all_available_models)
+            self.assertLoggedEqual("second fetch sent new key", 'Bearer key-two', client.get.call_args.kwargs['headers'].get('Authorization'))
+
+            # Updating server_address clears the cache and fetches from the new host
+            provider.UpdateSettings(SettingsType({'server_address': 'https://mirror.example/'}))
+            mirror_models = provider.GetAvailableModels()
+            self.assertLoggedEqual("mirror models", ['gpt-5.4-mini'], mirror_models)
+            self.assertLoggedEqual("third fetch targeted new server", 'https://mirror.example/v1/models', client.get.call_args.args[0])
+
+    def test_http_200_error_envelopes_raise_instead_of_caching_empty_catalogue(self) -> None:
+        for payload in (
+            {'error': {'message': 'Invalid API key', 'code': 'invalid_api_key'}},
+            {'error': 'Unauthorized'},
+        ):
+            provider = RequestyProvider(SettingsType({'api_key': 'bad-key', 'model': 'openai/gpt-5.4'}))
+            with patch('httpx2.Client') as client_class:
+                _mock_catalogue(client_class, 'https://router.requesty.ai/v1/models', payload)
+                with self.assertLogs(level=logging.ERROR):
+                    with self.assertRaises(ValueError):
+                        provider.GetAvailableModels()
+
+            self.assertLoggedEqual("no models cached after error envelope", {}, provider._cached_models)
+
+        # A legitimate empty list without an error field still resolves cleanly
+        empty_provider = RequestyProvider(SettingsType({'api_key': 'valid-empty-key'}))
+        with patch('httpx2.Client') as client_class:
+            _mock_catalogue(client_class, 'https://router.requesty.ai/v1/models', {'data': []})
+            with self.assertLogs(level=logging.WARNING):
+                models = empty_provider.GetAvailableModels()
+
+        self.assertLoggedEqual("legitimate empty catalogue", [], models)

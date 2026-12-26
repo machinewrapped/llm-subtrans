@@ -3,7 +3,7 @@
 ## Choose a provider
 
 - **[Model Providers](#model-providers)** ([Anthropic](#anthropic), [DeepSeek](#deepseek), [Google Gemini](#google-gemini), [Mistral](#mistral), [OpenAI](#openai))
-- **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate))
+- **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate), [Xindu](#xindu))
 - **[Platforms](#platforms)** ([Amazon Bedrock](#amazon-bedrock), [OpenAI Azure](#openai-azure))
 - **[Custom Server](#custom-server)** (a local model, or any server with an OpenAI-compatible API)
 
@@ -363,6 +363,25 @@ llm-subtrans --gateway "Runcrate" --model "deepseek-ai/DeepSeek-V4.1-Flash" -l S
 | [Model ID](https://runcrate.ai/inference) | `RUNCRATE_MODEL` |
 | Streaming (`True` or `False`) | `RUNCRATE_STREAM_RESPONSES` |
 | Server override | `RUNCRATE_SERVER_ADDRESS` |
+
+### Xindu
+
+**Provider name** `Xindu`
+
+[Homepage](https://xindu.xyz)
+
+Model IDs have no vendor prefix (e.g. `deepseek-v3.2`, `gpt-5.4`, `claude-sonnet-4-6`, `gemini-2.5-flash`). Only chat models are offered.
+
+```sh
+llm-subtrans --gateway "Xindu" --model "deepseek-v3.2" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://xindu.xyz) | `XINDU_API_KEY` |
+| [Model ID](https://xindu.xyz) | `XINDU_MODEL` |
+| Streaming (`True` or `False`) | `XINDU_STREAM_RESPONSES` |
+| Server override | `XINDU_SERVER_ADDRESS` |
 
 ## Platforms
 

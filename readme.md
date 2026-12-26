@@ -73,6 +73,7 @@ The GUI offers OpenRouter by default. Enable other gateways on the **Gateways** 
 - [Opper](https://opper.ai/) is based in Sweden. Its platform runs in Stockholm, and EU-hosted models keep inference in the EU.
 - [Requesty](https://www.requesty.ai/) is based in the UK, with its infrastructure hosted in Frankfurt.
 - [Runcrate](https://runcrate.ai/) is based in the US and serves open-weight models.
+- [Xindu](https://xindu.xyz) routes to models from multiple providers through an OpenAI-compatible API with one key.
 
 ### Custom Server
 

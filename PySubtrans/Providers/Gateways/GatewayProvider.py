@@ -49,9 +49,10 @@ class GatewayProvider(TranslationProvider):
             'reuse_client': settings.get_bool('reuse_client', True),
         }))
 
-        self.refresh_when_changed = ['api_key', 'model', 'model_family', 'use_default_model']
+        self.refresh_when_changed = ['api_key', 'server_address', 'model', 'model_family', 'use_default_model']
         self._all_model_list : list[str] = []
         self._cached_models : dict[str, dict[str,str]] = {}
+        self._cache_source : tuple[str|None, str|None, str|None] = self._get_cache_source()
 
     @property
     def use_default_model(self) -> bool:
@@ -207,6 +208,18 @@ class GatewayProvider(TranslationProvider):
 
         return True
 
+    def UpdateSettings(self, settings : SettingsType) -> None:
+        """
+        Update provider settings and discard cached models when credentials or endpoints change.
+        """
+        previous_source = self._get_cache_source()
+        super().UpdateSettings(settings)
+        current_source = self._get_cache_source()
+        if current_source != previous_source:
+            self._clear_model_cache()
+            self._cache_source = current_source
+            self.ResetAvailableModels()
+
     @property
     def _default_family(self) -> str:
         """
@@ -241,12 +254,31 @@ class GatewayProvider(TranslationProvider):
 
         return True
 
+    def _get_cache_source(self) -> tuple[str|None, str|None, str|None]:
+        """
+        Return the connection settings that determine which model catalogue is fetched.
+        """
+        return (self.api_key, self.server_address, self.settings.get_str('proxy'))
+
+    def _clear_model_cache(self) -> None:
+        """
+        Clear the cached model catalogue.
+        """
+        self._cached_models = {}
+        self._all_model_list = []
+
     def _populate_model_cache(self):
         """
         Fetch the gateway's model catalogue and cache the models grouped by family.
         """
         if not self.api_key:
+            self._clear_model_cache()
             return
+
+        current_source = self._get_cache_source()
+        if current_source != self._cache_source:
+            self._clear_model_cache()
+            self._cache_source = current_source
 
         if self._cached_models:
             return  # Cache already populated
@@ -275,7 +307,13 @@ class GatewayProvider(TranslationProvider):
                 except json.JSONDecodeError:
                     raise ValueError(_("Unable to parse server response as JSON: {response_text}").format(response_text=result.text))
 
+                error_detail = _extract_catalogue_error(data, catalogue.list_key)
+                if error_detail is not None:
+                    raise ValueError(_("Error fetching models: {status} {text}").format(
+                        status=result.status_code, text=error_detail))
+
                 self._cached_models, self._all_model_list = self._parse_catalogue(data)
+                self._cache_source = current_source
 
         except Exception as e:
             logging.error(_("Unable to retrieve available models: {error}").format(error=str(e)))
@@ -310,3 +348,28 @@ class GatewayProvider(TranslationProvider):
 
         # Return the model ID if found, otherwise return the display name as-is
         return display_name
+
+
+def _extract_catalogue_error(data : Any, list_key : str) -> str|None:
+    """
+    Return an error detail when a 200 JSON response carries an error envelope instead of a model list.
+    """
+    if not isinstance(data, dict):
+        return None
+
+    entries = data.get(list_key)
+    if isinstance(entries, list) and entries:
+        return None
+
+    error = data.get('error')
+    if isinstance(error, dict):
+        detail = error.get('message') or error.get('code') or error.get('type')
+        return str(detail) if detail else json.dumps(error)
+
+    if isinstance(error, str) and error.strip():
+        return error.strip()
+
+    if error:
+        return str(error)
+
+    return None

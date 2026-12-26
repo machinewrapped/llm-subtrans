@@ -102,7 +102,7 @@ class OpenRouterProvider(TranslationProvider):
             if not selected_model:
                 selected_model = self.selected_model or "openrouter/auto"
             else:
-                client_settings['model'] = self._get_model_id(selected_model)
+                client_settings['model'] = self._get_model_id(selected_model, client_settings.get_str('model_family') or self.model_family)
             
             logging.debug(f"OpenRouter using model ID: {client_settings.get('model')}")
         
@@ -288,9 +288,11 @@ class OpenRouterProvider(TranslationProvider):
         model_series, model_name = full_model_name.split(': ', 1) if ': ' in full_model_name else ("Generic", full_model_name)
         return model_series, model_name
     
-    def _get_model_id(self, display_name: str) -> str:
+    def _get_model_id(self, display_name : str, family : str|None = None) -> str:
         """
-        Convert display name back to model ID for API calls
+        Convert display name back to model ID for API calls.
+
+        Several families can offer a model with the same name, so the selected family is searched first.
         """
         if not display_name:
             return display_name
@@ -303,7 +305,7 @@ class OpenRouterProvider(TranslationProvider):
             logging.debug(_("Unable to resolve model ID for {model}: {error}").format(model=display_name, error=str(e)))
             return display_name
 
-        for models in self._cached_models.values():
+        for models in [self._cached_models.get(family or '', {}), *self._cached_models.values()]:
             if display_name in models:
                 return models[display_name]
         

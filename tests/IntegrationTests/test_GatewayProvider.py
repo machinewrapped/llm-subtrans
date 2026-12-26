@@ -79,6 +79,27 @@ class TestGatewayCatalogue(LoggedTestCase):
         self.assertLoggedEqual("display name resolves to ID", 'anthropic/claude-sonnet-4-5', provider._get_model_id('claude-sonnet-4-5'))
         self.assertLoggedEqual("catalogue authenticated", 'Bearer test-key', kwargs['headers'].get('Authorization'))
 
+    def test_same_model_name_resolves_in_selected_family(self) -> None:
+        """Families can offer the same model, the request has to go to the selected one."""
+        catalogue = {'data': [
+            {'id': 'anthropic/claude-opus-5-6'},
+            {'id': 'bedrock/claude-opus-5-6'},
+            {'id': 'openai/gpt-6-luna'},
+        ]}
+        cases = [
+            ('bedrock', 'claude-opus-5-6', 'bedrock/claude-opus-5-6'),
+            ('anthropic', 'claude-opus-5-6', 'anthropic/claude-opus-5-6'),
+            # A name the selected family lacks is still found in the others
+            ('bedrock', 'gpt-6-luna', 'openai/gpt-6-luna'),
+            ('bedrock', 'anthropic/claude-opus-5-6', 'anthropic/claude-opus-5-6'),
+        ]
+        for family, model, expected in cases:
+            provider = RequestyProvider(SettingsType({'api_key': 'test-key', 'model_family': family, 'model': model}))
+            with patch('httpx2.Client') as client_class:
+                _mock_catalogue(client_class, 'https://router.requesty.ai/v1/models', catalogue)
+                client = provider.GetTranslationClient(SettingsType({'instructions': 'Translate the subtitles.'}))
+            self.assertLoggedEqual(f"{family}: {model}", expected, client.settings.get_str('model'))
+
     def test_field_family_with_required_fields(self) -> None:
         provider = OpperProvider(SettingsType({'api_key': 'test-key', 'model_family': 'google'}))
 

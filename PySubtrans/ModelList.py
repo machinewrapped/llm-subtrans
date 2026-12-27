@@ -92,9 +92,13 @@ class ModelList:
         The request token from BeginLoad identifies the lookup that produced the
         result, and a stale token is discarded so a superseded lookup cannot
         overwrite a newer result.
-        Without a token the outcome is always recorded.
+        Synchronous lookups also discard results if the list changes during the fetch.
         Returns whether the outcome was recorded.
         """
+        if request is None:
+            with self._lock:
+                request = self._request
+
         try:
             models = list(self._fetch())
             error = None
@@ -103,7 +107,7 @@ class ModelList:
             error = str(failure)
 
         with self._lock:
-            if request is not None and request != self._request:
+            if request != self._request:
                 return False
 
             if error is not None:

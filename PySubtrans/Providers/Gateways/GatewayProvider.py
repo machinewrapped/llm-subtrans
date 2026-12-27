@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from threading import RLock
 from typing import Any, ClassVar
 
 from PySubtrans.Helpers.Localization import _
@@ -49,7 +50,9 @@ class GatewayProvider(TranslationProvider):
             'reuse_client': settings.get_bool('reuse_client', True),
         }))
 
-        self.refresh_when_changed = ['api_key', 'model', 'model_family', 'use_default_model']
+        self.refresh_when_changed = ['api_key', 'server_address', 'proxy', 'model', 'model_family', 'use_default_model']
+        self._catalogue_lock = RLock()
+        self._catalogue_generation : int = 0
         self._all_model_list : list[str] = []
         self._cached_models : dict[str, dict[str,str]] = {}
 
@@ -88,7 +91,24 @@ class GatewayProvider(TranslationProvider):
         if not self._cached_models:
             self._populate_model_cache()
 
-        return self._all_model_list
+        with self._catalogue_lock:
+            return self._all_model_list
+
+    def UpdateSettings(self, settings : SettingsType) -> None:
+        """Invalidate the catalogue on connection changes and the filtered list on family changes."""
+        with self._catalogue_lock:
+            connection = self._connection()
+            selection = (self.model_family, self.use_default_model)
+            super().UpdateSettings(settings)
+
+            if connection != self._connection():
+                self._catalogue_generation += 1
+                self._cached_models = {}
+                self._all_model_list = []
+            elif selection == (self.model_family, self.use_default_model):
+                return
+
+            self.ResetAvailableModels()
 
     def GetTranslationClient(self, settings : SettingsType) -> TranslationClient:
         """
@@ -241,29 +261,32 @@ class GatewayProvider(TranslationProvider):
 
         return True
 
-    def _populate_model_cache(self):
+    def _connection(self) -> tuple[str|None, str|None, str|None]:
+        """Capture the connection used for a single catalogue request."""
+        return self.api_key, self.server_address, self.settings.get_str('proxy') or None
+
+    def _populate_model_cache(self) -> None:
         """
         Fetch the gateway's model catalogue and cache the models grouped by family.
         """
-        if not self.api_key:
-            return
-
-        if self._cached_models:
-            return  # Cache already populated
+        with self._catalogue_lock:
+            api_key, server, proxy_url = self._connection()
+            if not api_key or self._cached_models:
+                return
+            generation = self._catalogue_generation
 
         try:
             # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the provider registration path.
             import httpx2
 
-            if not self.server_address:
+            if not server:
                 logging.debug(f"No {self.name} server address provided")
                 return
 
             catalogue = self.definition.catalogue
-            url = self.server_address.rstrip('/') + '/' + catalogue.path.lstrip('/')
-            headers = {'Authorization': f"Bearer {self.api_key}"} if catalogue.requires_auth else {}
+            url = server.rstrip('/') + '/' + catalogue.path.lstrip('/')
+            headers = {'Authorization': f"Bearer {api_key}"} if catalogue.requires_auth else {}
 
-            proxy_url = self.settings.get_str('proxy') or None
             with httpx2.Client(timeout=20, proxy=proxy_url) as client:
                 result = client.get(url, headers=headers, params=dict(catalogue.query))
                 if result.is_error:
@@ -275,7 +298,19 @@ class GatewayProvider(TranslationProvider):
                 except json.JSONDecodeError:
                     raise ValueError(_("Unable to parse server response as JSON: {response_text}").format(response_text=result.text))
 
-                self._cached_models, self._all_model_list = self._parse_catalogue(data)
+                if isinstance(data, dict) and data.get('error'):
+                    entries = data.get(catalogue.list_key)
+                    if not isinstance(entries, list) or not entries:
+                        # An error can echo credentials. Keep the payload out of logs.
+                        raise ValueError(_("The gateway returned an error instead of a model catalogue."))
+
+                families, models = self._parse_catalogue(data)
+
+            # Keep network I/O outside the lock and discard superseded responses.
+            with self._catalogue_lock:
+                if generation == self._catalogue_generation:
+                    self._cached_models = families
+                    self._all_model_list = models
 
         except Exception as e:
             logging.error(_("Unable to retrieve available models: {error}").format(error=str(e)))

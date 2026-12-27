@@ -4,6 +4,7 @@ import httpx2
 
 from PySubtrans.Helpers.Attribution import APP_ATTRIBUTION_HEADERS
 from PySubtrans.Helpers.TestCases import LoggedTestCase
+from PySubtrans.ModelList import ModelListState
 from PySubtrans.Providers.Clients.CustomClient import CustomClient
 from PySubtrans.Providers.Gateways.GatewayProvider import GatewayProvider
 from PySubtrans.Providers.Gateways.ModelCatalogue import FamilySource, ModelCatalogue
@@ -162,6 +163,67 @@ class TestGatewayCatalogue(LoggedTestCase):
         ]}, "Example Gateway")
 
         self.assertLoggedEqual("image models removed", ['google/gemini-3.1-flash-lite', 'openai/gpt-6-luna'], all_models)
+
+
+class TestGatewayRefresh(LoggedTestCase):
+    """Exercise catalogue and filtered list lifetimes together."""
+
+    def test_connection_and_selection_changes(self) -> None:
+        provider = RequestyProvider(SettingsType({'api_key': 'a', 'model_family': 'one'}))
+        with patch('httpx2.Client') as client:
+            _mock_catalogue(client, 'https://example.org/models', {'data': [{'id': 'one/x'}, {'id': 'two/y'}]})
+            self.assertLoggedEqual("initial family", ['x'], provider.available_models)
+            provider.UpdateSettings(SettingsType({'model_family': 'two', 'model': 'y'}))
+            self.assertLoggedEqual("new family", ['y'], provider.available_models)
+            self.assertLoggedEqual("reused catalogue", 1, client.call_count)
+
+            for key, value in [('api_key', 'b'), ('server_address', 'https://example.org'), ('proxy', 'http://localhost:9000')]:
+                provider.UpdateSettings(SettingsType({key: value}))
+                self.assertLoggedEqual("discarded selection", [], provider.model_list.known, input_value=key)
+                _mock_catalogue(client, 'https://example.org/models', {'data': [{'id': f'two/{key}'}]})
+                self.assertLoggedEqual("refreshed catalogue", [key], provider.available_models)
+
+            provider.UpdateSettings(SettingsType({'api_key': ''}))
+            self.assertLoggedEqual("cleared catalogue", [], provider.all_available_models)
+            self.assertLoggedEqual("no unauthenticated fetch", 4, client.call_count)
+
+    def test_superseded_response_finishes_last(self) -> None:
+        for asynchronous in (False, True):
+            provider = RequestyProvider(SettingsType({'api_key': 'a', 'model_family': 'one'}))
+            with patch('httpx2.Client') as client:
+                get = client.return_value.__enter__.return_value.get
+
+                def FinishOldRequest(*args : object, **kwargs : object) -> httpx2.Response:
+                    """Complete a newer lookup before returning the original response."""
+                    get.side_effect = None
+                    provider.UpdateSettings(SettingsType({'api_key': 'b'}))
+                    provider.UpdateSettings(SettingsType({'api_key': 'a'}))
+                    _mock_catalogue(client, 'https://example.org/models', {'data': [{'id': 'one/new'}]})
+                    provider.model_list.Resolve(provider.model_list.BeginLoad())
+                    return httpx2.Response(200, json={'data': [{'id': 'one/old'}]})
+
+                get.side_effect = FinishOldRequest
+                token = provider.model_list.BeginLoad() if asynchronous else None
+                recorded = provider.model_list.Resolve(token)
+                self.assertLoggedEqual("stale lookup discarded", False, recorded)
+                self.assertLoggedEqual("latest selection", ['new'], provider.model_list.known)
+                self.assertLoggedEqual("latest catalogue", ['one/new'], provider.all_available_models)
+                self.assertLoggedEqual("no recovery fetch", 2, get.call_count)
+
+    def test_error_envelope_is_retryable(self) -> None:
+        provider = RequestyProvider(SettingsType({'api_key': 'a', 'model_family': 'one', 'model': 'saved'}))
+        with patch('httpx2.Client') as client:
+            for payload in ({'error': {'message': 'denied'}}, {'data': [], 'error': 'denied'}):
+                _mock_catalogue(client, 'https://example.org/models', payload)
+                with self.assertLogs(level='ERROR'):
+                    provider.model_list.Resolve()
+                self.assertLoggedEqual("failed discovery", ModelListState.Failed, provider.model_list.state)
+                self.assertLoggedEqual("saved model retained", 'saved', provider.settings.get_str('model'))
+
+            _mock_catalogue(client, 'https://example.org/models', {'data': []})
+            with self.assertLogs(level='WARNING'):
+                self.assertLoggedEqual("empty retry", [], provider.available_models)
+            self.assertLoggedEqual("authoritative empty list", ModelListState.Loaded, provider.model_list.state)
 
 
 class TestGatewayFamilySelector(LoggedTestCase):

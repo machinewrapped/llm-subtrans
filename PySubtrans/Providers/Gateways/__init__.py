@@ -17,3 +17,4 @@ from . import MartLLM
 from . import Opper
 from . import Requesty
 from . import Runcrate
+from . import Xindu

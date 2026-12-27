@@ -500,6 +500,54 @@ Styled subtitle
         self.assertLoggedIn('Style content preserved', 'papayawhip', rt_styles[0])
         self.assertIn("peachpuff", rt_styles[1])
     
+    def test_region_blocks_preservation(self):
+        """Test that REGION blocks are preserved in file metadata."""
+        
+        vtt_with_regions = """WEBVTT
+
+REGION
+id:fred
+width:40%
+regionanchor:0%,100%
+viewportanchor:10%,90%
+
+REGION
+id:bill
+width:40%
+
+STYLE
+::cue {
+  color: papayawhip;
+}
+
+00:00:01.000 --> 00:00:03.000 region:fred
+First subtitle
+
+REGION
+00:00:04.000 --> 00:00:06.000 region:bill
+Cue with REGION as its identifier
+"""
+        
+        expected_regions = [
+            "id:fred\nwidth:40%\nregionanchor:0%,100%\nviewportanchor:10%,90%",
+            "id:bill\nwidth:40%"
+        ]
+        
+        data = self.handler.parse_string(vtt_with_regions)
+        
+        self.assertLoggedEqual('Region blocks', expected_regions, data.metadata.get('vtt_regions'))
+        self.assertLoggedEqual('Number of style blocks', 1, len(data.metadata.get('vtt_styles', [])))
+        self.assertLoggedEqual('Number of cues', 2, len(data.lines))
+        self.assertLoggedEqual('Cue identifier', 'REGION', data.lines[1].metadata.get('cue_id'))
+        
+        # Regions must be defined before the first cue
+        composed = self.handler.compose(data)
+        self.assertLoggedLess('Region position', composed.index('id:bill'), composed.index('-->'))
+        
+        round_trip_data = self.handler.parse_string(composed)
+        self.assertLoggedEqual('Round-trip regions', expected_regions, round_trip_data.metadata.get('vtt_regions'))
+        self.assertLoggedEqual('Round-trip settings', 'region:fred', round_trip_data.lines[0].metadata.get('vtt_settings'))
+    
     def test_speaker_voice_tags(self):
         """Test that speaker voice tags are handled correctly."""
         

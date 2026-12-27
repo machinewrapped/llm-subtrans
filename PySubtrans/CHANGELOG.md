@@ -5,6 +5,21 @@ All notable changes to PySubtrans will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1]
+Changed: ChatGPT sign-in no longer requests the user's profile and email. `ChatGPTAuth.account` and `ChatGPTCredentials.email` have been removed.
+
+Changed: evenly spaced lines are split into fewer, more even batches.
+
+Fixed gateway requests ignoring the selected model family when several families offer the same model.
+
+Fixed gateway model lists not refreshing when the API key, server address or proxy changes.
+
+Fixed custom server requests failing when the server address includes the API version.
+
+Fixed repeated dialog markers when merging short lines.
+
+Fixed `REGION` blocks being dropped from WebVTT files.
+
 ## [1.9.0]
 Changed: Python 3.11 or later is required.
 

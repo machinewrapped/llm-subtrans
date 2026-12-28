@@ -8,6 +8,7 @@ See docs/translation-provider-integration.md before adding one.
 # pyright: reportUnusedImport=false
 
 # Explicitly import each gateway so it is registered
+from . import AIGROW
 from . import APIRoute
 from . import AtlasCloud
 from . import DemonRoute

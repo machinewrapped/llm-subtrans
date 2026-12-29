@@ -205,7 +205,7 @@ class SubtitleProcessor:
             return line
 
         logging.debug(f"Postprocessed line {line.number}:\n{line.text}\n-->\n{text}")
-        processed_line = SubtitleLine.Construct(line.number, line.start, line.end, text, line.metadata)
+        processed_line = SubtitleLine.Construct(line.number, line.start, line.end, text or None, line.metadata)
         return processed_line
 
     def _break_long_lines(self, text : str) -> str:

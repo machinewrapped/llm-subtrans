@@ -447,7 +447,7 @@ class Subtitles:
         lines = {item.key: SubtitleLine(item) for item in originals if item.key}
 
         for item in translated:
-            if item.key in lines:
+            if item.text and item.key in lines:
                 line = lines[item.key]
                 if placement == OriginalTextPlacement.TranslationAboveOriginal:
                     line.text = f"{item.text}\n{line.text}"

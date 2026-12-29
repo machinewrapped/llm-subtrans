@@ -83,6 +83,9 @@ class SubtitleValidator:
 
         no_text, too_long, too_many_newlines = _bucket_text_issues(translated, max_characters, max_newlines)
 
+        # An empty string is a line that was left blank on purpose
+        no_text = [line for line in no_text if line.text is None]
+
         errors = []
 
         if no_number:

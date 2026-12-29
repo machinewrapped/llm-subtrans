@@ -36,6 +36,9 @@ fallback_patterns = [
 # Leading Speaker> lines models sometimes echo back despite instructions
 _speaker_prefix_pattern = regex.compile(r'^\s*Speaker>[^\n]*\n?', regex.IGNORECASE)
 
+# A translation consisting only of this tag means the line should be left blank
+_blank_pattern = regex.compile(r'\s*<blank>\s*', regex.IGNORECASE)
+
 
 def _strip_speaker_prefix(text : str|None) -> str|None:
     """
@@ -49,6 +52,17 @@ def _strip_speaker_prefix(text : str|None) -> str|None:
     if stripped != text:
         logging.debug(f"Stripped echoed speaker line from translation")
     return stripped
+
+def _parse_body(text : str|None) -> str|None:
+    """
+    Clean up the text of a translated line.
+    Returns an empty string for a line marked as <blank>, or None if there is no translation.
+    """
+    text = _strip_speaker_prefix(text)
+    if text and _blank_pattern.fullmatch(text):
+        return ""
+
+    return text if text and text.strip() else None
 
 class TranslationParser:
     """
@@ -125,7 +139,7 @@ class TranslationParser:
         re.findall has some very unhelpful behaviour, so we use finditer instead.
         """
         return [{
-            'body': _strip_speaker_prefix(match.group('body')),
+            'body': _parse_body(match.group('body')),
             'number': match.groupdict().get('number'),
             'start': match.groupdict().get('start'),
             'end': match.groupdict().get('end'),

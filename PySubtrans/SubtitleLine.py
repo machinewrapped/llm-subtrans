@@ -57,7 +57,8 @@ class SubtitleLine:
                 end_time = line.get('end')
                 self._start = GetTimeDeltaSafe(start_time)
                 self._end = GetTimeDeltaSafe(end_time)
-                self.text = line.get('content') or line.get('text') or line.get('body')
+                # An empty string is a deliberately blank line, None means there is no text
+                self.text = next((line[key] for key in ('content', 'text', 'body') if line.get(key) is not None), None)
 
             self.metadata = deepcopy(line.get('metadata', {}))
             
@@ -158,7 +159,7 @@ class SubtitleLine:
 
     @text.setter
     def text(self, text : str|None):
-        self.content = str(text).strip() if text else None
+        self.content = str(text).strip() if text is not None else None
 
     @start.setter
     def start(self, time : timedelta|str):
@@ -220,7 +221,7 @@ class SubtitleLine:
         self.content = match.group('content').strip()
 
     @classmethod
-    def Construct(cls, number : int|str|None, start : timedelta|str|None, end : timedelta|str|None, text : str, metadata : dict[str,Any]|None = None) -> SubtitleLine:
+    def Construct(cls, number : int|str|None, start : timedelta|str|None, end : timedelta|str|None, text : str|None, metadata : dict[str,Any]|None = None) -> SubtitleLine:
         if number is None:
             logging.warning("Missing line index")
 
@@ -231,12 +232,10 @@ class SubtitleLine:
         if isinstance(t_end, Exception):
             raise t_end
 
-        legal_text : str = text.strip() if text else ""
-        
         line = SubtitleLine()
         line.number = number
         line.start = t_start or timedelta(seconds=0)
         line.end = t_end or timedelta(seconds=0)
-        line.text = legal_text
+        line.text = text
         line.metadata = metadata or {}
         return line

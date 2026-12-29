@@ -6,6 +6,7 @@
 - **[Gateways](#gateways)** ([API Route](#api-route), [Atlas Cloud](#atlas-cloud), [DemonRoute](#demonroute), [LiteLLM](#litellm), [MartLLM](#martllm), [OpenRouter](#openrouter), [Opper](#opper), [Requesty](#requesty), [Runcrate](#runcrate))
 - **[Platforms](#platforms)** ([Amazon Bedrock](#amazon-bedrock), [OpenAI Azure](#openai-azure))
 - **[Custom Server](#custom-server)** (a local model, or any server with an OpenAI-compatible API)
+- **[Trace Engine](#trace-engine)** (models on your own computers, connected with a button)
 
 Then configure it in one of these ways:
 
@@ -494,6 +495,29 @@ llm-subtrans --server http://localhost:1234 --endpoint /v1/completions -l Spanis
 | Prompt template | `CUSTOM_PROMPT_TEMPLATE` | N/A |
 | Supports Conversation | `CUSTOM_SUPPORTS_CONVERSATION` | `--chat` |
 | Supports System Messages | `CUSTOM_SUPPORTS_SYSTEM_MESSAGES` | `--systemmessages` |
+
+## Trace Engine
+
+**Provider name** `Trace Engine`
+
+[Trace Engine](https://github.com/YourTraceApps/trace-engine) is a free, open source app that runs AI models on the computers you own. Install it and download a model there first. If you set it up to use an online model, subtitles translated with that model are sent to its provider.
+
+#### GUI setup
+
+1. Select **Trace Engine** in **Provider Settings** and click **Connect Trace**.
+2. Check that Trace Engine shows the same code, then approve the request there. The address and key are filled in for you.
+3. Choose a model. `default` is the model chosen in Trace Engine.
+
+To disconnect, remove LLM-Subtrans in Trace Engine's settings.
+
+| Setting | Environment variable |
+|---|---|
+| API key | `TRACE_ENGINE_API_KEY` |
+| Server address | `TRACE_ENGINE_SERVER_ADDRESS` |
+| Model | `TRACE_ENGINE_MODEL` |
+| Temperature | `TRACE_ENGINE_TEMPERATURE` |
+| Maximum output tokens | `TRACE_ENGINE_MAX_TOKENS` |
+| Timeout in seconds | `TRACE_ENGINE_TIMEOUT` |
 
 ## Batch translate a folder
 

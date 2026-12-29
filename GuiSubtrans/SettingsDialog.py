@@ -7,10 +7,12 @@ from GuiSubtrans.GuiHelpers import ClearForm, GetProviderDropdownValues, GetThem
 from GuiSubtrans.Widgets.ChatGPTSignInDialog import ChatGPTSignInDialog
 from GuiSubtrans.Widgets.OptionsWidgets import CreateOptionWidget, DropdownOptionWidget, InformationOptionWidget, OptionWidget, ParseOptionDefinition
 from GuiSubtrans.Widgets.ProviderSettingsForm import ProviderSettingsForm
+from GuiSubtrans.Widgets.TraceConnectDialog import TraceConnectDialog
 from GuiSubtrans.Widgets.TranscriptionProviderLoader import TranscriptionProviderLoader
 from PySubtrans.Helpers.InstructionsHelpers import GetInstructionsFiles, LoadInstructions
 from PySubtrans.Options import ConfigActionOption, INFO_OPTION, Options
 from PySubtrans.Auth.ChatGPTAuth import ChatGPTAuth, ChatGPTSignInOption, ChatGPTSignOutOption
+from PySubtrans.Auth.TraceEngineAuth import ConnectTraceOption, TraceEngineAuth
 from GuiSubtrans.Widgets.TorchSetupDialog import TorchSetupDialog
 from PySubtrans.SettingsType import SettingsType
 from PySubtrans.Substitutions import Substitutions
@@ -823,7 +825,25 @@ class SettingsDialog(QDialog):
         if issubclass(key_type, ChatGPTSignOutOption):
             return self._sign_out_of_chatgpt
 
+        if issubclass(key_type, ConnectTraceOption):
+            return self._connect_trace_engine
+
         return lambda current_value: None
+
+    def _connect_trace_engine(self, current_value : str) -> str|None:
+        """Connect to Trace Engine, returning the key it issues or None if the user did not approve it."""
+        provider = self.translation_provider
+        if provider is None:
+            return None
+
+        dialog = TraceConnectDialog(TraceEngineAuth(), parent=self)
+        if dialog.exec() != QDialog.DialogCode.Accepted or dialog.connection is None:
+            return None
+
+        # The key only works with the server that issued it, so save its address too
+        self._get_provider_settings(provider.name)
+        self.provider_settings.get_dict(provider.name)['server_address'] = dialog.connection.server_address
+        return dialog.connection.api_key
 
     def _get_chatgpt_auth(self) -> ChatGPTAuth:
         provider = self.translation_provider

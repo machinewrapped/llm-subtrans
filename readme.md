@@ -86,6 +86,10 @@ For legacy text completions, use the endpoint your server provides, such as `/v1
 
 If your model expects a specific prompt format, edit the prompt template and keep `{prompt}` where the subtitle batch should go. Small, heavily quantized models can produce weaker translations or fail to follow the expected subtitle response format. The [Custom Server configuration guide](docs/translation-providers.md#custom-server) includes a command-line example.
 
+### Trace Engine
+
+[Trace Engine](https://github.com/YourTraceApps/trace-engine) is a free, open source app that runs AI models on the computers you own. Select **Trace Engine** in **Provider Settings**, click **Connect Trace**, and approve the request in Trace Engine. See the [Trace Engine configuration guide](docs/translation-providers.md#trace-engine).
+
 ### Cloud platforms
 
 Azure and Bedrock probably only make sense if you already have access to models through those platforms. A direct model provider or a gateway requires much less setup.

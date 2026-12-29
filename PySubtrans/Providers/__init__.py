@@ -19,4 +19,5 @@ from . import Provider_Mistral
 from . import Provider_OpenAI
 from . import Provider_OpenRouter
 from . import Provider_LiteLLM
+from . import Provider_TraceEngine
 from . import Gateways

@@ -1,13 +1,17 @@
 """Matching parsed translations to the original lines."""
+import json
 import unittest
 from datetime import timedelta
 
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Options import Options
+from PySubtrans.SubtitleBatch import SubtitleBatch
 from PySubtrans.SubtitleLine import SubtitleLine
+from PySubtrans.SubtitleSerialisation import SubtitleDecoder, SubtitleEncoder
+from PySubtrans.SubtitleValidator import SubtitleValidator
 from PySubtrans.Translation import Translation
 from PySubtrans.TranslationParser import TranslationParser
-from PySubtrans.ValidationError import RepeatedResponseLabelError
+from PySubtrans.ValidationError import EmptyLinesError, RepeatedResponseLabelError
 
 
 def _line(number : int, text : str) -> SubtitleLine:
@@ -36,6 +40,55 @@ class TestSwappedTranslations(LoggedTestCase):
         text = self._matched_text("Okay!", echoed_original="Okay!", translation="¡Okay!")
 
         self.assertLoggedEqual("translation", "¡Okay!", text)
+
+
+class TestBlankTranslations(LoggedTestCase):
+    """A line marked as blank is translated, but a response with no text for a line is not."""
+    def _parse(self, body : str) -> tuple[TranslationParser, SubtitleBatch]:
+        """Parse a response where the second of three lines has the given body."""
+        parser = TranslationParser("Translation", Options())
+        parser.ProcessTranslation(Translation({'text': f"#1\nTranslation>\nHola\n\n#2\nTranslation>{body}\n#3\nTranslation>\nAdiós"}))
+
+        originals = [_line(1, "Hello"), _line(2, "◊◊ %% ◊"), _line(3, "Goodbye")]
+        translated, _unmatched = parser.MatchTranslations(originals)
+        return parser, SubtitleBatch({'scene': 1, 'number': 1, 'originals': originals, 'translated': translated})
+
+    def test_marked_line_is_translated_as_blank(self) -> None:
+        """The marker is removed from the subtitles and needs no retry."""
+        for body in ("\n<blank>\n", " <Blank>\n", "\n\n  <blank>  \n\n"):
+            with self.subTest(body=body):
+                parser, batch = self._parse(body)
+
+                self.assertLoggedEqual("translations", ["Hola", "", "Adiós"], [line.translation for line in batch.originals])
+                self.assertLoggedEqual("untranslated lines", [], batch.untranslated)
+                self.assertLoggedEqual("validation errors", [], parser.errors)
+
+    def test_line_without_text_still_requires_retry(self) -> None:
+        """A missing translation is untranslated, however many newlines follow the label."""
+        for body in ("\n", "\n\n", "\n\n\n", " \n \n"):
+            with self.subTest(body=body):
+                parser, batch = self._parse(body)
+
+                self.assertLoggedEqual("untranslated lines", [2], [line.number for line in batch.untranslated])
+                self.assertLoggedEqual("affected line numbers", [[2]], [
+                    error.line_numbers for error in parser.errors if isinstance(error, EmptyLinesError)
+                ])
+
+    def test_marker_within_text_is_preserved(self) -> None:
+        """Only a line consisting entirely of the marker is blank."""
+        _parser, batch = self._parse("\nFill in the <blank>\n")
+
+        self.assertLoggedEqual("translation", "Fill in the <blank>", batch.originals[1].translation)
+
+    def test_blank_line_stays_translated_in_saved_project(self) -> None:
+        """A blank line is still valid when the batch is saved, loaded and validated again."""
+        _parser, batch = self._parse("\n<blank>\n")
+        loaded = json.loads(json.dumps(batch, cls=SubtitleEncoder), cls=SubtitleDecoder)
+        SubtitleValidator(Options()).ValidateBatch(loaded)
+
+        self.assertLoggedEqual("translated text", ["Hola", "", "Adiós"], [line.text for line in loaded.translated])
+        self.assertLoggedEqual("untranslated lines", [], loaded.untranslated)
+        self.assertLoggedTrue("batch is complete", loaded.translation_complete)
 
 
 class TestRepeatedResponseLabels(LoggedTestCase):

@@ -416,6 +416,17 @@ class OriginalTextPlacementTests(LoggedTestCase):
 
         self.assertLoggedEqual("fallback placement", OriginalTextPlacement.OriginalAboveTranslation, save_settings.original_text_placement)
 
+    def test_original_is_kept_alone_when_translation_has_no_text(self) -> None:
+        """A line that is blank or was not translated adds nothing to the original."""
+        for text in ("", None):
+            for placement in OriginalTextPlacement:
+                with self.subTest(text=text, placement=placement):
+                    start, end = timedelta(seconds=1), timedelta(seconds=2)
+                    originals = [SubtitleLine.Construct(1, start, end, "Original")]
+                    translated = [SubtitleLine.Construct(1, start, end, text)]
+
+                    result = Subtitles()._merge_original_and_translated(originals, translated, placement)
+                    self.assertLoggedEqual("merged text", ["Original"], [line.text for line in result])
 
 class SubtitleLoadTests(LoggedTestCase):
 

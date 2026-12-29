@@ -561,6 +561,8 @@ continuing to evolve is the key to survival.
 
 Adapting the examples to your use case can greatly improve the model's performance by teaching it what good looks like.
 
+Tell the model to respond with `<blank>` for lines that should be left empty, e.g. noise from OCR or a misheard transcription. The line counts as translated and is left out of the output file. A line with no translation at all is treated as an error, and may be retried.
+
 Lines with a speaker label, e.g. from a transcription with diarization, are sent with a `Speaker>` field. When a batch contains any, `speaker_instructions` is added to the instructions to explain the field. The default tells the model to treat labels as a weak hint, since they can restart between sections. Override it with a `### speaker_instructions` section in an instruction file, or on the Speakers tab of the GUI's instructions editor.
   
 See [LLM-Subtrans](https://github.com/machinewrapped/llm-subtrans/tree/main/instructions) for examples of instructions tailored to specific use cases.

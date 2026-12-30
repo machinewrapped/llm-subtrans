@@ -44,7 +44,7 @@ def LoadInstructionsFile(filepath : str) -> Instructions:
 
     instructions = Instructions({})
 
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, "r", encoding="utf-8-sig") as f:
         lines = [l.strip() for l in f.readlines()]
 
     if not lines:

@@ -170,6 +170,8 @@ class SubtitleProcessorTests(LoggedTestCase):
     example_line_18 = "2\n00:00:02,000 --> 00:00:02,400\nNo."
     example_line_19 = "3\n00:00:02,400 --> 00:00:02,800\n- Maybe."
     example_line_20 = "2\n00:00:02,000 --> 00:00:02,400\n"
+    example_line_21 = "1\n00:00:01,000 --> 00:00:05,000\nHe sets the table"
+    example_line_22 = "2\n00:00:02,000 --> 00:00:02,400\n(door opens)"
 
     preprocess_cases = [
         ([example_line_1, example_line_2], {}, [example_line_1, example_line_2]),  # No changes
@@ -222,7 +224,10 @@ class SubtitleProcessorTests(LoggedTestCase):
             [ "1\n00:00:01,000 --> 00:00:02,800\n- Yes.\n- No.\n- Maybe." ]),
         # A brief line without text adds nothing to its predecessor
         ([example_line_17, example_line_20], { "merge_line_duration": 0.5, "max_gap_for_merge": 0.5 },
-            [ example_line_17 ])
+            [ example_line_17 ]),
+        # A brief line that ends before its predecessor does not shorten it
+        ([example_line_21, example_line_22], { "merge_line_duration": 0.5, "max_gap_for_merge": 0.5 },
+            [ "1\n00:00:01,000 --> 00:00:05,000\nHe sets the table\n(door opens)" ])
     ]
 
     def test_Preprocess(self):

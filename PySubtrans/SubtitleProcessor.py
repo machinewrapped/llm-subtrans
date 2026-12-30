@@ -301,7 +301,7 @@ class SubtitleProcessor:
                 else:
                     current_line.text = f"{current_line.text}\n{line.text}"
 
-                current_line.end = line.end
+                current_line.end = max(current_line.end, line.end)
             else:
                 merged_lines.append(current_line)
                 current_line = line

@@ -194,6 +194,16 @@ Third subtitle line with <i>formatting</i>
                 for expected_content in case["should_contain"]:
                     self.assertLoggedIn(expected_content, expected_content, result)
     
+    def test_composition_removes_blank_lines(self):
+        """Test that blank lines inside a cue do not cut off the rest of its text."""
+        line = SubtitleLine.Construct(1, timedelta(seconds=1), timedelta(seconds=3), "First part\n\n \nSecond part")
+
+        composed = self.handler.compose(SubtitleData(lines=[line], metadata={}))
+        round_trip_lines = self.handler.parse_string(composed).lines
+
+        self.assertLoggedEqual("Cue count", 1, len(round_trip_lines))
+        self.assertLoggedEqual("Cue text", "First part\nSecond part", round_trip_lines[0].text, input_value=line.text)
+
     @skip_if_debugger_attached
     def test_parse_invalid_vtt_content(self):
         """Test error handling for invalid WebVTT content."""

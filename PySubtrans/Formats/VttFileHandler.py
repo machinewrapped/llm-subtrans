@@ -31,6 +31,7 @@ class VttFileHandler(SubtitleFileHandler):
     _STYLE_BLOCK_START = regex.compile(r'^\s*STYLE\s*$')
     _REGION_BLOCK_START = regex.compile(r'^\s*REGION\s*$')
     _NOTE_BLOCK_START = regex.compile(r'^\s*NOTE(?:\s.*)?$')
+    _BLANK_LINES_PATTERN = regex.compile(r'\n\s*\n')
 
     def load_file(self, path: str) -> SubtitleData:
         try:
@@ -120,6 +121,9 @@ class VttFileHandler(SubtitleFileHandler):
                 output_lines.append(timestamp_line)
                 
                 output_text = self._restore_vtt_text(line.text or "", line.metadata or {})
+
+                # A blank line would end the cue early
+                output_text = self._BLANK_LINES_PATTERN.sub('\n', output_text)
                 output_lines.append(output_text)
                 output_lines.append('')
         

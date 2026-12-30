@@ -533,6 +533,28 @@ class PySubtransConvenienceTests(LoggedTestCase):
             if os.path.exists(instruction_file_path):
                 os.remove(instruction_file_path)
 
+    def test_instruction_file_with_byte_order_mark(self) -> None:
+        """Test that the sections of an instruction file are read when it starts with a byte order mark"""
+        with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf-8-sig') as handle:
+            handle.write("### prompt\nInstruction file prompt\n\n")
+            handle.write("### instructions\nInstruction file instructions\n\n")
+            handle.write("### target_language\nFrench\n")
+            instruction_file_path = handle.name
+
+        try:
+            options = init_options(
+                provider="Dummy Provider",
+                model="dummy-model",
+                instruction_file=instruction_file_path
+            )
+
+            self.assertLoggedEqual("instruction file prompt", "Instruction file prompt", options.get('prompt'))
+            self.assertLoggedEqual("instruction file target_language", "French", options.get('target_language'))
+
+        finally:
+            if os.path.exists(instruction_file_path):
+                os.remove(instruction_file_path)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QFormLayout)
 from GuiSubtrans.Widgets.OptionsWidgets import DropdownHeader
 from PySubtrans.Helpers.Resources import GetResourcePath
 from PySubtrans.Helpers.Localization import _
+from PySubtrans.SettingsType import SettingsType
 from PySubtrans.SubtitleFormatRegistry import SubtitleFormatRegistry
 from PySubtrans.Transcription.AudioExtractor import SUPPORTED_MEDIA_EXTENSIONS
 from PySubtrans.Transcription.TranscriptionProvider import TranscriptionProvider, TranscriptionProviderKind
@@ -23,11 +24,14 @@ class FileKind(Enum):
     Subtitles = auto()
     Media = auto()
 
-def GetProviderDropdownValues(provider_names : list[str], disabled_gateways : list[str]|None = None,
-                              disabled_cloud_providers : list[str]|None = None) -> list[str|DropdownHeader]:
+def GetProviderDropdownValues(provider_names : list[str], settings : SettingsType|None = None) -> list[str|DropdownHeader]:
     """
     Group provider names by kind under headings, for a provider selector.
     A single group is returned without a heading.
+
+    Gateways are opt-in: only those in `enabled_gateways` are offered.
+    Cloud platforms are opt-out: those in `disabled_cloud_providers` are hidden.
+    Without settings every provider is offered.
     """
     headings = {
         ProviderKind.Direct: _("Model providers"),
@@ -36,12 +40,8 @@ def GetProviderDropdownValues(provider_names : list[str], disabled_gateways : li
         ProviderKind.Custom: _("Custom"),
     }
 
-    disabled_by_kind = {
-        ProviderKind.Gateway: set(disabled_gateways or []),
-        ProviderKind.Platform: set(disabled_cloud_providers or []),
-    }
-    provider_names = [name for name in provider_names
-                      if name not in disabled_by_kind.get(TranslationProvider.get_provider_kind(name), set())]
+    if settings is not None:
+        provider_names = [name for name in provider_names if IsProviderEnabled(name, settings)]
 
     groups : dict[ProviderKind, list[str]] = {}
     for name in provider_names:
@@ -57,6 +57,18 @@ def GetProviderDropdownValues(provider_names : list[str], disabled_gateways : li
             values.extend(groups[kind])
 
     return values
+
+def IsProviderEnabled(name : str, settings : SettingsType) -> bool:
+    """
+    Whether the provider visibility settings allow a provider to be offered for selection.
+    """
+    match TranslationProvider.get_provider_kind(name):
+        case ProviderKind.Gateway:
+            return name in settings.get_str_list('enabled_gateways')
+        case ProviderKind.Platform:
+            return name not in settings.get_str_list('disabled_cloud_providers')
+        case _:
+            return True
 
 def GetTranscriptionProviderDropdownValues(provider_names : list[str]) -> list[str|DropdownHeader]:
     """Group transcription providers by where they run."""

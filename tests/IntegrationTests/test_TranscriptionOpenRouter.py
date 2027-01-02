@@ -51,7 +51,7 @@ class TestOpenRouterRegistered(LoggedTestCase):
         """A non-empty key unlocks the full schema."""
         provider = OpenRouterTranscriptionProvider(SettingsType({'api_key': 'k'}))
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_client.return_value.__enter__.return_value.get.return_value = Mock(
                 is_error=False, status_code=200, text="")
             options = provider.GetOptions(provider.settings)
@@ -72,7 +72,7 @@ class TestOpenRouterRegistered(LoggedTestCase):
         with patch.dict(os.environ, {'OPENROUTER_API_KEY': 'env-key'}):
             provider = OpenRouterTranscriptionProvider(SettingsType())
 
-            with patch('httpx.Client') as mock_client:
+            with patch('httpx2.Client') as mock_client:
                 mock_client.return_value.__enter__.return_value.get.return_value = Mock(
                     is_error=False, status_code=200, text="")
                 options = provider.GetOptions(provider.settings)
@@ -211,7 +211,7 @@ class TestOpenRouterCatalog(LoggedTestCase):
         """Empty catalog responses degrade without raising anything."""
         provider = self._provider()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_client.return_value.__enter__.return_value.get.return_value = self._mock_get("")
             models = provider.GetAvailableModels()
 
@@ -221,7 +221,7 @@ class TestOpenRouterCatalog(LoggedTestCase):
         """Non-JSON catalog responses degrade without raising anything."""
         provider = self._provider()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_client.return_value.__enter__.return_value.get.return_value = self._mock_get("not json{")
             models = provider.GetAvailableModels()
 
@@ -231,7 +231,7 @@ class TestOpenRouterCatalog(LoggedTestCase):
         """HTML error pages degrade without raising anything."""
         provider = self._provider()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_client.return_value.__enter__.return_value.get.return_value = self._mock_get(
                 "<!DOCTYPE html><html>Bad Gateway</html>")
             models = provider.GetAvailableModels()
@@ -242,7 +242,7 @@ class TestOpenRouterCatalog(LoggedTestCase):
         """Unreachable catalogs degrade without raising anything."""
         provider = self._provider()
 
-        with patch('httpx.Client', side_effect=Exception("unreachable")):
+        with patch('httpx2.Client', side_effect=Exception("unreachable")):
             models = provider.GetAvailableModels()
 
         self.assertLoggedIn("fallback model", OpenRouterTranscriptionProvider.default_transcription_model, models)
@@ -261,7 +261,7 @@ class TestOpenRouterClient(LoggedTestCase):
             'model': OpenRouterTranscriptionProvider.default_transcription_model,
         }))
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_response = mock_client.return_value.__enter__.return_value.post.return_value
             mock_response.status_code = 200
             mock_response.is_error = False
@@ -276,7 +276,7 @@ class TestOpenRouterClient(LoggedTestCase):
         """Transcription requests carry the same app attribution as translation requests."""
         client = self._client()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             post.return_value.status_code = 200
             post.return_value.is_error = False
@@ -317,7 +317,7 @@ class TestOpenRouterClient(LoggedTestCase):
         """HTML error pages surface as readable errors, not decode failures."""
         client = self._client()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_response = mock_client.return_value.__enter__.return_value.post.return_value
             mock_response.status_code = 200
             mock_response.is_error = False
@@ -329,7 +329,7 @@ class TestOpenRouterClient(LoggedTestCase):
         """Empty transcripts return quietly for the coordinator to skip."""
         client = self._client()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_response = mock_client.return_value.__enter__.return_value.post.return_value
             mock_response.status_code = 200
             mock_response.is_error = False
@@ -342,7 +342,7 @@ class TestOpenRouterClient(LoggedTestCase):
         """Providers rejecting verbose output fail fast instead of billing twice."""
         client = self._client()
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             verbose = Mock()
             verbose.status_code = 400

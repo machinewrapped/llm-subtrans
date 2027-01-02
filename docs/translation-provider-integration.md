@@ -44,6 +44,20 @@ Each provider sets a `kind` class attribute from `ProviderKind`. The GUI groups 
 
 Gateways using an OpenAI-compatible chat API can usually be added with a definition. `GatewayProvider` supplies the settings, model discovery, and client.
 
+Gateways other than OpenRouter are opt-in. The GUI offers a gateway only after the user enables it in **Settings**. `llm-subtrans --gateway` can use any registered gateway.
+
+### What to include in your pull request
+
+Users may translate confidential material, including subtitles for unreleased films. Listing a gateway by name in the application and documentation can be seen as a recommendation. Reviewers therefore need to understand who receives the subtitles and translation context, and what happens to that data.
+
+Please disclose any affiliation with the gateway and link to public documentation covering the following points. If the documentation leaves a question unanswered, say so in the pull request.
+
+- **Operator** — Who operates the service, and in which jurisdiction is the operator registered?
+- **Data handling** — Where do the gateway and upstream providers process requests? What do they retain, for how long, and can they use inputs or outputs for training or human review?
+- **Model routing** — How does the gateway access upstream models (official APIs, subscription accounts or intermediaries)? Can it substitute another model or provider, and how would the user know?
+
+### Implementation and testing
+
 1. Copy an existing gateway module from `PySubtrans/Providers/Gateways/`. Define its name, API endpoint, default model, environment prefix, description, and `ModelCatalogue`. Set the definition on a `GatewayProvider` subclass.
     ```python
     EXAMPLE = GatewayDefinition(name="Example", ...)

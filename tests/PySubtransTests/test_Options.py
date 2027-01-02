@@ -442,16 +442,16 @@ class TestOptions(LoggedTestCase):
         mock_makedirs.assert_called_once()
 
     def test_provider_availability_saved_and_loaded(self) -> None:
-        """Disabled providers survive a settings file round trip."""
+        """Provider visibility survives a settings file round trip."""
         with tempfile.TemporaryDirectory() as directory:
             settings_path = str(Path(directory) / 'settings.json')
-            options = Options({'disabled_gateways': ['Gateway A'], 'disabled_cloud_providers': ['Cloud A']})
+            options = Options({'enabled_gateways': ['Gateway A'], 'disabled_cloud_providers': ['Cloud A']})
             with patch('PySubtrans.Options.GetConfigDir', return_value=directory), \
                     patch('PySubtrans.Options.GetSettingsPath', return_value=settings_path):
                 self.assertLoggedTrue("settings saved", options.SaveSettings())
                 loaded = Options()
                 self.assertLoggedTrue("settings loaded", loaded.LoadSettings())
-            self.assertLoggedEqual("gateways retained", ['Gateway A'], loaded.get_str_list('disabled_gateways'))
+            self.assertLoggedEqual("gateways retained", ['Gateway A'], loaded.get_str_list('enabled_gateways'))
             self.assertLoggedEqual("cloud providers retained", ['Cloud A'], loaded.get_str_list('disabled_cloud_providers'))
 
     def test_build_user_prompt(self):
@@ -580,20 +580,47 @@ class TestOptions(LoggedTestCase):
                 'Old Gateway': {'api_key': 'translation-key'},
                 'Old Gateway Transcription': {'api_key': 'transcription-key'},
             },
-            'disabled_gateways': ['Other Gateway', 'Old Gateway'],
-            'version': 'v1.0.0'
+            'enabled_gateways': ['Other Gateway', 'Old Gateway'],
+            'version': 'v1.9.0'
         })
 
-        with patch.dict(PROVIDER_RENAMES, {'v1.2.0': {'Old Gateway': 'New Gateway'}}, clear=True):
+        with patch.dict(PROVIDER_RENAMES, {'v1.9.1': {'Old Gateway': 'New Gateway'}}, clear=True):
             options._update_version()
 
         self.assertLoggedEqual("provider", 'New Gateway', options.provider)
         self.assertLoggedEqual("transcription provider", 'New Gateway', options.get_str('transcription_provider'))
-        self.assertLoggedEqual("disabled gateways", ['Other Gateway', 'New Gateway'], options.get_str_list('disabled_gateways'))
+        self.assertLoggedEqual("enabled gateways", ['Other Gateway', 'New Gateway'], options.get_str_list('enabled_gateways'))
 
         self.assertLoggedEqual("settings names", {'New Gateway', 'New Gateway Transcription'}, set(options.provider_settings))
         self.assertLoggedEqual("translation key", 'translation-key', options.GetProviderSettings('New Gateway').get('api_key'))
         self.assertLoggedEqual("transcription key", 'transcription-key', options.GetProviderSettings('New Gateway Transcription').get('api_key'))
+
+    def test_version_update_enables_gateways_in_use(self) -> None:
+        """Gateways become opt-in without hiding any that the user configured or selected"""
+        options = Options({
+            'provider': 'Selected Gateway',
+            'provider_settings': {
+                'Configured Gateway': {'api_key': 'key'},
+                'Hidden Gateway': {'api_key': 'key'},
+                'Unconfigured Gateway': {'model': 'some-model'},
+                'Transcription Only Transcription': {'api_key': 'key'},
+            },
+            'disabled_gateways': ['Hidden Gateway'],
+            'version': 'v1.8.0'
+        })
+
+        options._update_version()
+
+        self.assertLoggedEqual("enabled gateways", ['OpenRouter', 'Selected Gateway', 'Configured Gateway'], options.get_str_list('enabled_gateways'))
+        self.assertLoggedNotIn("disabled list removed", 'disabled_gateways', options)
+
+    def test_version_update_keeps_openrouter_hidden(self) -> None:
+        """A user who hid OpenRouter does not see it again"""
+        options = Options({'disabled_gateways': ['OpenRouter'], 'version': 'v1.8.0'})
+
+        options._update_version()
+
+        self.assertLoggedEqual("enabled gateways", [], options.get_str_list('enabled_gateways'))
 
     def test_version_update_keeps_settings_saved_with_new_name(self) -> None:
         """Settings already saved under the new name are not overwritten by those saved under the old name"""

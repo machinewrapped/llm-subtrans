@@ -285,6 +285,9 @@ class SubtitleProcessor:
                 current_line = line
                 continue
 
+            if not line.text_normalized:
+                continue
+
             # A brief line is only a fragment of its predecessor if it follows closely enough
             gap : timedelta = line.start - current_line.end
 
@@ -292,7 +295,9 @@ class SubtitleProcessor:
                 # If the line ends with a sentence-ending punctuation mark, assume different speakers (questionable logic)
                 last_char = current_line.text_normalized[-1]
                 if last_char in SENTENCE_END_CHARS or last_char == '.':
-                    current_line.text = f"{dialog_marker}{current_line.text}\n{dialog_marker}{line.text}"
+                    # Either line may have a dialog marker already, e.g. from an earlier merge
+                    turns = [current_line.text_normalized, line.text_normalized]
+                    current_line.text = '\n'.join(turn if turn.startswith(dialog_marker) else dialog_marker + turn for turn in turns)
                 else:
                     current_line.text = f"{current_line.text}\n{line.text}"
 

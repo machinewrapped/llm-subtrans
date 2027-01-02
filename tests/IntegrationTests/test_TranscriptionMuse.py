@@ -317,7 +317,7 @@ class TestMuseTranscription(LoggedTestCase):
         provider = self._provider()
         client = provider.GetTranscriptionClient(SettingsType())
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             mock_response = Mock()
             mock_response.is_error = False
@@ -335,7 +335,7 @@ class TestMuseTranscription(LoggedTestCase):
         provider = self._provider(diarize=True)
         client = provider.GetTranscriptionClient(SettingsType({'language': 'en'}))
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             mock_response = Mock()
             mock_response.is_error = False
@@ -358,7 +358,7 @@ class TestMuseTranscription(LoggedTestCase):
         provider = self._provider(diarize=False)
         client = provider.GetTranscriptionClient(SettingsType({'language': ''}))
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             mock_response = Mock()
             mock_response.is_error = False
@@ -380,7 +380,7 @@ class TestMuseTranscription(LoggedTestCase):
         provider = self._provider()
         client = provider.GetTranscriptionClient(SettingsType())
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             mock_response = mock_client.return_value.__enter__.return_value.post.return_value
             mock_response.is_error = True
             mock_response.status_code = 401

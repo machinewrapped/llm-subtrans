@@ -61,10 +61,13 @@ Mistral is a European model provider, based in France. Smaller Mistral models ha
 
 Hosted gateways give you access to models from multiple vendors with a single API key. The available models and prices vary by gateway.
 
+The GUI offers OpenRouter by default. Enable other gateways on the **Gateways** tab of **Settings**.
+
 - [API Route](https://www.api-route.com/docs/quickstart) is run by an independent developer.
 - [Atlara](https://atlara.ai/) is a local-first API: its desktop app runs open models on your own computer, and the same key serves open and proprietary models in the cloud, paid from prepaid credits.
 - [Atlas Cloud](https://www.atlascloud.ai/) is based in New York and hosts its services in the US.
 - [DemonRoute](https://demonroute.com/) serves open-weight models, including community fine-tunes.
+- [Hopscotch](https://hopscotchlabs.ai/) is based in Canada and routes to models from many providers with one key.
 - [Impact Relay](https://impact-relay.com/) uses a prepaid balance and lists a few free models. Its terms are governed by Russian law.
 - [LiteLLM](docs/translation-providers.md#litellm) is an optional integration.
 - [MartLLM](https://martllm.com/models) (formerly UberLLM) uses prepaid credits.
@@ -105,6 +108,8 @@ Speaker labels are passed to the translator with each line, which may help it in
 
 From the GUI, click **Transcribe Audio** in the toolbar (Ctrl+R) to open a separate dialog for transcription, or drag a media file onto the main window. A successful result will be opened as a translation project upon completion.
 
+See [Transcription Providers](docs/transcription-providers.md) for help choosing a provider or fixing a poor result.
+
 ### Cloud transcription services
 * **OpenRouter**: Provides several speech-to-text models, e.g. the excellent MAI Transcribe 2, ElevenLabs Scribe v2, DeepGram and Grok.
 * **ElevenLabs**: Scribe v2 with word timestamps and speaker diarization.
@@ -122,7 +127,7 @@ The source runtime installer accepts Python 3.10 or later. Qwen runs in a worker
 **MOSS Local** runs MOSS-Transcribe-Diarize on your computer, and labels speakers. It returns short, closely timed segments without word timings. The first run downloads about 2 GB of model weights. MOSS needs its own environment, since it uses a newer Transformers than Qwen. For packaged builds, use **Set up MOSS...** in MOSS Local's settings, which installs Torch and the MOSS runtime into a separate environment. Source installs use `envmoss`.
 
 ## Installing from source
-If you want to use the command line tools or modify the program, you will need to have Python 3.10+ and pip installed on your system, then follow these steps.
+If you want to use the command line tools or modify the program, you will need to have Python 3.11+ and pip installed on your system, then follow these steps.
 
 Clone the LLM-Subtrans repository to your local machine using the following command or your preferred tool:
 
@@ -517,7 +522,7 @@ This project uses several useful libraries:
 - pysubs2 (https://github.com/tkarabela/pysubs2)
 - requests (https://github.com/psf/requests)
 - regex (https://github.com/mrabarnett/mrab-regex)
-- httpx (https://github.com/projectdiscovery/httpx)
+- httpx2 (https://github.com/pydantic/httpx2)
 - babel (https://github.com/python-babel/)
 
 Translation providers:

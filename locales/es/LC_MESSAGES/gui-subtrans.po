@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: LLM-Subtrans\n"
-"POT-Creation-Date: 2026-11-09 21:25+0000\n"
+"POT-Creation-Date: 2026-12-21 18:33+0000\n"
 "PO-Revision-Date: 2025-01-01 00:00+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Spanish <EMAIL@ADDRESS>\n"
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
 
 #: PySubtrans/Transcription/Providers/Provider_Gemini.py:61
 msgid "\n            <p>To use this provider you need a <a href=\"https://aistudio.google.com/app/apikey\">Google AI Studio API key</a>.</p>\n            "
@@ -28,7 +28,13 @@ msgstr ""
 
 #: PySubtrans/Transcription/Providers/Provider_MossLocal.py:34
 msgid "\n        <p>Transcribe audio on your local machine with MOSS-Transcribe-Diarize, which also identifies speakers.</p>\n        <p>The first transcription downloads model weights (~2 GB) to the Hugging Face cache.\n        Subsequent runs reuse the cached files.</p>\n        <p>MOSS returns short timed segments, without word timings.</p>\n        "
-msgstr "\n        <p>Transcribe audio en tu máquina local con MOSS-Transcribe-Diarize, que también identifica a los hablantes.</p>\n        <p>La primera transcripción descarga los pesos del modelo (~2 GB) en la caché de Hugging Face.\n        Las ejecuciones posteriores reutilizan los archivos en caché.</p>\n        <p>MOSS devuelve segmentos temporizados cortos, sin marcas de tiempo por palabra.</p>\n        "
+msgstr ""
+"\n"
+"        <p>Transcribe audio en tu máquina local con MOSS-Transcribe-Diarize, que también identifica a los hablantes.</p>\n"
+"        <p>La primera transcripción descarga los pesos del modelo (~2 GB) en la caché de Hugging Face.\n"
+"        Las ejecuciones posteriores reutilizan los archivos en caché.</p>\n"
+"        <p>MOSS devuelve segmentos temporizados cortos, sin marcas de tiempo por palabra.</p>\n"
+"        "
 
 #: PySubtrans/Transcription/Providers/Provider_QwenLocal.py:42
 msgid "\n        <p>Transcribe audio on your local machine with Qwen3-ASR.</p>\n        <p>The first transcription downloads model weights (~6 GB) to the\n        Hugging Face cache. Subsequent runs reuse the cached files.</p>\n        "
@@ -135,6 +141,14 @@ msgstr ", Hablante: {speaker}"
 msgid ", Style: {style}"
 msgstr ", Estilo: {style}"
 
+#: scripts/llm-subtrans.py:49
+msgid "--auto is only supported by the OpenRouter gateway"
+msgstr "--auto solo es compatible con la puerta de enlace de OpenRouter"
+
+#: scripts/llm-subtrans.py:36
+msgid "--gateway cannot be combined with --server"
+msgstr "--gateway no se puede combinar con --server"
+
 #: GuiSubtrans/ViewModel/BatchItem.py:231
 #: GuiSubtrans/ViewModel/SceneItem.py:148
 msgid "1 line"
@@ -219,11 +233,11 @@ msgstr "Se creará un nuevo entorno virtual de Python aquí."
 
 #: GuiSubtrans/NewProjectSettings.py:33
 #: GuiSubtrans/Widgets/ProviderSettingsForm.py:63
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:142
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:143
 #: PySubtrans/Providers/Provider_DeepSeek.py:68
 #: PySubtrans/Providers/Provider_OpenAI.py:177
 #: PySubtrans/Providers/Provider_OpenAI.py:212
-#: PySubtrans/Providers/Provider_OpenRouter.py:137
+#: PySubtrans/Providers/Provider_OpenRouter.py:138
 msgid "AI model to use as the translator"
 msgstr "Modelo de IA a usar como traductor"
 
@@ -241,7 +255,7 @@ msgstr "AMD seleccionado"
 #: PySubtrans/Providers/Provider_Gemini.py:128
 #: PySubtrans/Providers/Provider_Mistral.py:140
 #: PySubtrans/Providers/Provider_OpenAI.py:314
-#: PySubtrans/Providers/Provider_OpenRouter.py:194
+#: PySubtrans/Providers/Provider_OpenRouter.py:198
 #: PySubtrans/Transcription/Providers/Provider_ElevenLabs.py:133
 #: PySubtrans/Transcription/Providers/Provider_Gemini.py:131
 #: PySubtrans/Transcription/Providers/Provider_Muse.py:91
@@ -250,7 +264,7 @@ msgstr "AMD seleccionado"
 msgid "API Key is required"
 msgstr "Se requiere clave API"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:132
+#: PySubtrans/Providers/Clients/OpenAIClient.py:135
 msgid "API Timeout, retrying in {backoff_time} seconds..."
 msgstr "Tiempo de espera de la API agotado, reintentando en {backoff_time} segundos..."
 
@@ -258,7 +272,7 @@ msgstr "Tiempo de espera de la API agotado, reintentando en {backoff_time} segun
 msgid "API base must be set in .env or provided as an argument"
 msgstr "La base de la API debe configurarse en .env o proporcionarse como argumento"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:190
+#: PySubtrans/Providers/Clients/OpenAIClient.py:193
 msgid "API base must be set when using httpx"
 msgstr "La base de la API debe configurarse al usar httpx"
 
@@ -284,7 +298,7 @@ msgstr "Clave API si es necesaria (normalmente no es necesaria para un servidor 
 msgid "API key must be set in .env or provided as an argument"
 msgstr "La clave de la API debe configurarse en .env o proporcionarse como argumento"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:140
+#: PySubtrans/Providers/Clients/OpenAIClient.py:143
 msgid "API status error: {error}, retrying in {backoff_time} seconds..."
 msgstr "Error de estado de la API: {error}, reintentando en {backoff_time} segundos..."
 
@@ -334,7 +348,7 @@ msgstr "Acerca de este programa"
 msgid "Access key must be set in .env or provided as an argument"
 msgstr "La clave de acceso debe configurarse en .env o proporcionarse como argumento"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:128
+#: PySubtrans/Providers/Clients/OpenAIClient.py:120
 msgid "Account quota reached, please upgrade your plan"
 msgstr "Cuota de la cuenta alcanzada, por favor actualice su plan"
 
@@ -403,15 +417,15 @@ msgstr "El SDK Boto3 de Amazon no está instalado. El proveedor Bedrock no estar
 msgid "Amount of random variance to add to translations"
 msgstr "Cantidad de variación aleatoria para añadir a las traducciones"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:154
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:155
 #: PySubtrans/Providers/Provider_DeepSeek.py:72
 #: PySubtrans/Providers/Provider_Mistral.py:76
 #: PySubtrans/Providers/Provider_OpenAI.py:189
-#: PySubtrans/Providers/Provider_OpenRouter.py:149
+#: PySubtrans/Providers/Provider_OpenRouter.py:150
 msgid "Amount of random variance to add to translations. Generally speaking, none is best"
 msgstr "Cantidad de variación aleatoria a añadir a las traducciones. En general, lo mejor es ninguna"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:119
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:120
 msgid "An API key from {provider} is required to use this provider ({url})"
 msgstr "Se requiere una clave de API de {provider} para usar este proveedor ({url})"
 
@@ -455,7 +469,7 @@ msgstr "Se requiere una clave API de OpenAI para usar este proveedor (https://pl
 msgid "An OpenRouter API key (shared with translation)"
 msgstr "Una clave de API de OpenRouter (compartida con la traducción)"
 
-#: PySubtrans/Providers/Provider_OpenRouter.py:115
+#: PySubtrans/Providers/Provider_OpenRouter.py:116
 msgid "An OpenRouter API key is required to use this provider (https://openrouter.ai/keys)"
 msgstr "Se requiere una clave API de OpenRouter para usar este proveedor (https://openrouter.ai/keys)"
 
@@ -510,6 +524,10 @@ msgstr "Dividiendo automáticamente el lote {scene} lote {batch}"
 #: GuiSubtrans/SettingsDialog.py:53
 msgid "Automatically save the project/translation after each scene is translated"
 msgstr "Guardar automáticamente el proyecto/traducción después de traducir cada escena"
+
+#: PySubtrans/Providers/Gateways/GatewayInformation.py:10
+msgid "Available Models"
+msgstr "Modelos disponibles"
 
 #: GuiSubtrans/SettingsDialog.py:99
 msgid "Avoid creating a new batch smaller than this"
@@ -603,12 +621,12 @@ msgstr "No se pueden fusionar elementos no secuenciales"
 msgid "Cannot redo the last command"
 msgstr "No se puede rehacer la última acción"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:177
-#: PySubtrans/Providers/Provider_OpenRouter.py:172
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:178
+#: PySubtrans/Providers/Provider_OpenRouter.py:173
 msgid "Cannot retrieve model list, check API key"
 msgstr "No se puede obtener la lista de modelos, compruebe la clave API"
 
-#: PySubtrans/SubtitleProject.py:507
+#: PySubtrans/SubtitleProject.py:508
 msgid "Cannot set {setting_name}, no subtitles loaded"
 msgstr "No se puede establecer {setting_name}, no hay subtítulos cargados"
 
@@ -646,8 +664,8 @@ msgstr "La solicitud a ChatGPT falló ({status}): {error}"
 msgid "Check API key and base URL and try again"
 msgstr "Comprueba la clave API y la URL base y vuelve a intentarlo"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:148
-#: PySubtrans/Providers/Provider_OpenRouter.py:143
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:149
+#: PySubtrans/Providers/Provider_OpenRouter.py:144
 msgid "Check API key and try again"
 msgstr "Compruebe la clave API y vuelva a intentarlo"
 
@@ -675,9 +693,9 @@ msgstr "Elige las opciones de instalación"
 msgid "Choose one option, then click Continue. You will not need to complete both."
 msgstr "Elige una opción y luego haz clic en Continuar. No necesitarás completar ambas."
 
-#: GuiSubtrans/SettingsDialog.py:369
-msgid "Choose which cloud providers and gateways appear in the translation provider lists."
-msgstr "Elige qué proveedores de la nube y pasarelas aparecen en las listas de proveedores de traducción."
+#: GuiSubtrans/SettingsDialog.py:372
+msgid "Choose which cloud providers and gateways appear in the translation provider lists. Select one to see more information about it."
+msgstr "Elija qué proveedores de nube y pasarelas aparecen en las listas de proveedores de traducción. Seleccione uno para ver más información sobre él."
 
 #: PySubtrans/Transcription/TranscriptionLines.py:167
 msgid "Chunk {}: low-confidence segment ({:.0%} no-speech probability): '{}'"
@@ -703,15 +721,15 @@ msgstr "Error del cliente: {status_code} {text}"
 msgid "Client is not initialized"
 msgstr "El cliente no está inicializado"
 
-#: GuiSubtrans/GuiHelpers.py:72
+#: GuiSubtrans/GuiHelpers.py:84
 msgid "Cloud"
 msgstr "Nube"
 
-#: GuiSubtrans/GuiHelpers.py:34
+#: GuiSubtrans/GuiHelpers.py:38
 msgid "Cloud platforms"
 msgstr "Plataformas en la nube"
 
-#: GuiSubtrans/SettingsDialog.py:375
+#: GuiSubtrans/SettingsDialog.py:380
 msgid "Cloud providers"
 msgstr "Proveedores de la nube"
 
@@ -823,13 +841,17 @@ msgstr "Creando entorno virtual en {path}..."
 msgid "Creating {} transcription client..."
 msgstr "Creando cliente de transcripción {}..."
 
-#: GuiSubtrans/GuiHelpers.py:36
+#: GuiSubtrans/GuiHelpers.py:40
 msgid "Custom"
 msgstr "Personalizado"
 
 #: PySubtrans/Providers/Provider_LiteLLM.py:74
 msgid "Custom API base URL (optional — only needed for self-hosted LiteLLM proxy)"
 msgstr "URL base de API personalizada (opcional: solo necesaria para proxies LiteLLM autohospedados)"
+
+#: scripts/llm-subtrans.py:46
+msgid "Custom Server options cannot be combined with --gateway: {options}"
+msgstr "Las opciones de servidor personalizado no se pueden combinar con --gateway: {options}"
 
 #: GuiSubtrans/FirstRunOptions.py:20
 msgid "Customise the appearance of gui-subtrans"
@@ -950,7 +972,7 @@ msgstr "Error al comunicarse con Bedrock: {error}"
 msgid "Error communicating with provider"
 msgstr "Error al comunicarse con el proveedor"
 
-#: PySubtrans/SubtitleProject.py:390
+#: PySubtrans/SubtitleProject.py:391
 msgid "Error decoding JSON file: {}"
 msgstr "Error al decodificar el archivo JSON: {}"
 
@@ -964,7 +986,7 @@ msgstr "Error al ejecutar {type}: {str}"
 
 #: PySubtrans/Providers/Gateways/GatewayProvider.py:270
 #: PySubtrans/Providers/Provider_DeepSeek.py:103
-#: PySubtrans/Providers/Provider_OpenRouter.py:238
+#: PySubtrans/Providers/Provider_OpenRouter.py:242
 msgid "Error fetching models: {status} {text}"
 msgstr "Error al obtener los modelos: {status} {text}"
 
@@ -972,7 +994,7 @@ msgstr "Error al obtener los modelos: {status} {text}"
 msgid "Error in {command}: {message}"
 msgstr "Error en {command}: {message}"
 
-#: PySubtrans/Options.py:258
+#: PySubtrans/Options.py:259
 msgid "Error loading settings from {}"
 msgstr "Error al cargar la configuración desde {}"
 
@@ -992,7 +1014,7 @@ msgstr "Error al rehacer la última acción: {error}"
 msgid "Error reparsing scene {scene} batch {batch}: {error}"
 msgstr "Error al reanalizar la escena {scene} lote {batch}: {error}"
 
-#: PySubtrans/Options.py:287
+#: PySubtrans/Options.py:288
 msgid "Error saving settings to {}"
 msgstr "Error al guardar la configuración en {}"
 
@@ -1030,7 +1052,7 @@ msgstr "Error: La instalación de Torch falló (código de salida {code}). Consu
 msgid "Error: Virtual environment creation failed (exit code {code})."
 msgstr "Error: La creación del entorno virtual falló (código de salida {code})."
 
-#: GuiSubtrans/NewProjectSettings.py:293
+#: GuiSubtrans/NewProjectSettings.py:292
 msgid "Error: {error}"
 msgstr "Error: {error}"
 
@@ -1089,12 +1111,12 @@ msgid "Extend short subtitles to a minimum reading duration when saving"
 msgstr "Extender subtítulos cortos a una duración mínima de lectura al guardar"
 
 #: PySubtrans/Providers/Clients/AnthropicClient.py:188
-#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:148
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:151
 #: PySubtrans/Providers/Clients/GeminiClient.py:123
 #: PySubtrans/Providers/Clients/LiteLLMClient.py:173
 #: PySubtrans/Providers/Clients/LiteLLMClient.py:185
 #: PySubtrans/Providers/Clients/MistralClient.py:149
-#: PySubtrans/Providers/Clients/OpenAIClient.py:177
+#: PySubtrans/Providers/Clients/OpenAIClient.py:180
 msgid "Failed to communicate with provider after {max_retries} retries"
 msgstr "No se pudo comunicar con el proveedor después de {max_retries} reintentos"
 
@@ -1163,7 +1185,7 @@ msgstr "Error al cargar instrucciones desde {instructions_file}"
 msgid "Failed to load project data model."
 msgstr "No se pudo cargar el modelo de datos del proyecto."
 
-#: PySubtrans/SubtitleProject.py:176
+#: PySubtrans/SubtitleProject.py:177
 msgid "Failed to load subtitle file {}: {}"
 msgstr "No se pudo cargar el archivo de subtítulos {}: {}"
 
@@ -1198,7 +1220,7 @@ msgstr "Error al analizar subtítulos: {}"
 msgid "Failed to remove the CPU-only torch build."
 msgstr "Error al eliminar la compilación de torch solo para CPU."
 
-#: PySubtrans/SubtitleProject.py:460
+#: PySubtrans/SubtitleProject.py:461
 msgid "Failed to save project file after translation: {}"
 msgstr "Error al guardar el archivo del proyecto tras la traducción: {}"
 
@@ -1210,7 +1232,7 @@ msgstr "No se pudo cambiar el idioma - reinicie la aplicación: {error}"
 msgid "Failed to translate scene {scene}... stopping translation"
 msgstr "No se pudo traducir la escena {scene}... deteniendo traducción"
 
-#: PySubtrans/SubtitleProject.py:452
+#: PySubtrans/SubtitleProject.py:453
 msgid "Failed to translate subtitles: {}"
 msgstr "No se pudieron traducir los subtítulos: {}"
 
@@ -1282,11 +1304,11 @@ msgstr "GUI-Subtrans no funcionaría sin estas bibliotecas:\n"
 msgid "Gap: {gap}, Length: {duration}"
 msgstr "Pausa: {gap}, Duración: {duration}"
 
-#: GuiSubtrans/SettingsDialog.py:119 GuiSubtrans/SettingsDialog.py:374
+#: GuiSubtrans/SettingsDialog.py:119 GuiSubtrans/SettingsDialog.py:379
 msgid "Gateways"
 msgstr "Pasarelas"
 
-#: GuiSubtrans/GuiHelpers.py:35
+#: GuiSubtrans/GuiHelpers.py:39
 msgid "Gateways and routers"
 msgstr "Puertas de enlace y enrutadores"
 
@@ -1383,6 +1405,10 @@ msgstr "Una temperatura más alta introduce más aleatoriedad en la traducción 
 #: PySubtrans/SubtitleTranslator.py:293
 msgid "Hit API token limit with errors, retrying batch without context..."
 msgstr "Se alcanzó el límite de tokens de la API con errores, reintentando el lote sin contexto..."
+
+#: PySubtrans/Providers/Gateways/GatewayInformation.py:9
+msgid "Homepage"
+msgstr "Página de inicio"
 
 #: PySubtrans/Providers/Provider_Gemini.py:90
 msgid "How much reasoning the model does. Higher levels increase cost"
@@ -1532,7 +1558,7 @@ msgstr "Instrucciones para traducir líneas con etiquetas de hablante"
 msgid "Instructions will be sent as system messages rather than the user prompt"
 msgstr "Las instrucciones se enviarán como mensajes del sistema en lugar de como solicitud del usuario"
 
-#: GuiSubtrans/NewProjectSettings.py:142
+#: GuiSubtrans/NewProjectSettings.py:141
 msgid "Instructions: {text}"
 msgstr "Instrucciones: {text}"
 
@@ -1568,7 +1594,7 @@ msgstr "Configuración del proveedor no válida"
 msgid "Invalid response from ChatGPT"
 msgstr "Respuesta no válida de ChatGPT"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:149
+#: PySubtrans/Providers/Clients/OpenAIClient.py:152
 msgid "Invalid response received, retrying in {backoff_time} seconds..."
 msgstr "Se recibió una respuesta no válida, reintentando en {backoff_time} segundos..."
 
@@ -1693,7 +1719,7 @@ msgstr "Cargando el modelo MOSS {} en el worker"
 msgid "Loading Qwen model {} in worker"
 msgstr "Cargando el modelo Qwen {} en el worker"
 
-#: PySubtrans/SubtitleProject.py:144
+#: PySubtrans/SubtitleProject.py:145
 msgid "Loading existing project file {}"
 msgstr "Cargando archivo de proyecto existente {}"
 
@@ -1705,7 +1731,7 @@ msgstr "Cargando proveedores de transcripción"
 msgid "Loading transcription providers..."
 msgstr "Cargando proveedores de transcripción..."
 
-#: GuiSubtrans/GuiHelpers.py:72
+#: GuiSubtrans/GuiHelpers.py:84
 msgid "Local"
 msgstr "Local"
 
@@ -1797,7 +1823,7 @@ msgstr "Error del worker con formato incorrecto"
 msgid "Malformed worker message: {}"
 msgstr "Mensaje del worker con formato incorrecto: {}"
 
-#: GuiSubtrans/NewProjectSettings.py:282
+#: GuiSubtrans/NewProjectSettings.py:281
 msgid "Max batch size is less than min batch size"
 msgstr "El tamaño máximo de lote es menor que el mínimo"
 
@@ -1813,11 +1839,11 @@ msgstr "Máximo de solicitudes de API por minuto"
 msgid "Maximum API requests per minute (0 for unlimited)"
 msgstr "Máximo de solicitudes a la API por minuto (0 para ilimitado)"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:155
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:156
 #: PySubtrans/Providers/Provider_DeepSeek.py:73
 #: PySubtrans/Providers/Provider_Gemini.py:91
 #: PySubtrans/Providers/Provider_Mistral.py:77
-#: PySubtrans/Providers/Provider_OpenRouter.py:150
+#: PySubtrans/Providers/Provider_OpenRouter.py:151
 msgid "Maximum API requests per minute."
 msgstr "Número máximo de solicitudes API por minuto."
 
@@ -1845,9 +1871,9 @@ msgstr "Longitud máxima del resumen de contexto que se incluirá con cada lote 
 msgid "Maximum number of output tokens to return in the response"
 msgstr "Número máximo de tokens de salida a devolver en la respuesta"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:153
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:154
 #: PySubtrans/Providers/Provider_DeepSeek.py:71
-#: PySubtrans/Providers/Provider_OpenRouter.py:148
+#: PySubtrans/Providers/Provider_OpenRouter.py:149
 msgid "Maximum number of output tokens to return in the response."
 msgstr "Número máximo de tokens de salida que se devolverán en la respuesta."
 
@@ -1965,12 +1991,12 @@ msgstr "El modelo '{}' no devuelve tiempos y no puede generar subtítulos."
 msgid "Model ID must be provided as an argument"
 msgstr "El ID del modelo debe proporcionarse como argumento"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:133
-#: PySubtrans/Providers/Provider_OpenRouter.py:128
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:134
+#: PySubtrans/Providers/Provider_OpenRouter.py:129
 msgid "Model family/provider to choose from"
 msgstr "Familia de modelos/proveedor a elegir"
 
-#: GuiSubtrans/GuiHelpers.py:33
+#: GuiSubtrans/GuiHelpers.py:37
 msgid "Model providers"
 msgstr "Proveedores de modelos"
 
@@ -2072,6 +2098,10 @@ msgstr "No se ha establecido ruta de archivo"
 msgid "No file path specified"
 msgstr "No se especificó una ruta de archivo"
 
+#: GuiSubtrans/SettingsDialog.py:448 GuiSubtrans/SettingsDialog.py:451
+msgid "No information is available for this provider."
+msgstr "No hay información disponible para este proveedor."
+
 #: PySubtrans/SubtitleTranslator.py:265
 msgid "No instructions provided for translation"
 msgstr "No se proporcionaron instrucciones para la traducción"
@@ -2111,10 +2141,10 @@ msgstr "No se especificó ningún modelo"
 msgid "No model specified for LiteLLM"
 msgstr "No se especificó ningún modelo para LiteLLM"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:144
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:146
-#: PySubtrans/Providers/Provider_OpenRouter.py:139
-#: PySubtrans/Providers/Provider_OpenRouter.py:141
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:145
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:147
+#: PySubtrans/Providers/Provider_OpenRouter.py:140
+#: PySubtrans/Providers/Provider_OpenRouter.py:142
 msgid "No models available"
 msgstr "No hay modelos disponibles"
 
@@ -2167,11 +2197,11 @@ msgstr "No hay resultados parciales desde los que reanudar."
 msgid "No project data"
 msgstr "No hay datos del proyecto"
 
-#: PySubtrans/SubtitleProject.py:372
+#: PySubtrans/SubtitleProject.py:373
 msgid "No project file path provided"
 msgstr "No se proporcionó la ruta del archivo del proyecto"
 
-#: PySubtrans/SubtitleProject.py:138
+#: PySubtrans/SubtitleProject.py:139
 msgid "No project or subtitles to load"
 msgstr "No hay proyecto o subtítulos para cargar"
 
@@ -2199,7 +2229,7 @@ msgstr "No hay escenas en los subtítulos"
 msgid "No scenes selected for translation"
 msgstr "No hay escenas seleccionadas para traducir"
 
-#: scripts/subtrans_common.py:406
+#: scripts/subtrans_common.py:424
 msgid "No scenes were created from the subtitles"
 msgstr "No se crearon escenas a partir de los subtítulos"
 
@@ -2226,7 +2256,7 @@ msgstr "No hay subtítulos para lotear"
 msgid "No subtitles to translate"
 msgstr "No hay subtítulos para traducir"
 
-#: PySubtrans/SubtitleProject.py:182
+#: PySubtrans/SubtitleProject.py:183
 msgid "No subtitles to translate in {}"
 msgstr "No hay subtítulos que traducir en {}"
 
@@ -2306,6 +2336,10 @@ msgstr "No se devolvieron candidatos válidos en la respuesta"
 msgid "None"
 msgstr "Ninguno"
 
+#: PySubtrans/Providers/Gateways/GatewayInformation.py:16
+msgid "Not available"
+msgstr "No disponible"
+
 #: PySubtrans/Auth/ChatGPTAuth.py:348 PySubtrans/Auth/ChatGPTAuth.py:398
 msgid "Not signed in with ChatGPT"
 msgstr "No has iniciado sesión con ChatGPT"
@@ -2358,7 +2392,7 @@ msgstr "Número de reintentos antes de abandonar una traducción fallida"
 msgid "OK"
 msgstr "Aceptar"
 
-#: PySubtrans/Providers/Provider_OpenRouter.py:124
+#: PySubtrans/Providers/Provider_OpenRouter.py:125
 msgid "Only show models from the translation category"
 msgstr "Mostrar solo modelos de la categoría de traducción"
 
@@ -2390,11 +2424,11 @@ msgstr "El SDK de OpenAI no está instalado. El proveedor OpenAI no estará disp
 msgid "OpenAI SDK not installed. Azure provider will not be available"
 msgstr "SDK de OpenAI no instalado. El proveedor Azure no estará disponible"
 
-#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:130
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:122
 msgid "OpenAI account quota reached, please upgrade your plan"
 msgstr "Cuota de la cuenta de OpenAI alcanzada, por favor actualice su plan"
 
-#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:135
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:138
 msgid "OpenAI error {error}, retrying in {sleep_time}..."
 msgstr "Error de OpenAI {error}, reintentando en {sleep_time}..."
 
@@ -2414,7 +2448,7 @@ msgstr "Servidor proxy opcional para usar en las solicitudes (por ejemplo, https
 msgid "Original line {line} not found in batch {batch}"
 msgstr "Línea original {line} no encontrada en el lote {batch}"
 
-#: GuiSubtrans/NewProjectSettings.py:41 GuiSubtrans/NewProjectSettings.py:70
+#: GuiSubtrans/NewProjectSettings.py:41 GuiSubtrans/NewProjectSettings.py:69
 msgid "Output subtitle format"
 msgstr "Formato de subtítulos de salida"
 
@@ -2500,6 +2534,10 @@ msgstr "Preprocesar subtítulos al cargarlos"
 msgid "Prevent overlapping subtitle display times"
 msgstr "Evitar la superposición de los tiempos de visualización de subtítulos"
 
+#: PySubtrans/Providers/Gateways/GatewayInformation.py:11
+msgid "Privacy Policy"
+msgstr "Política de privacidad"
+
 #: GuiSubtrans/SettingsDialog.py:120
 msgid "Processing"
 msgstr "Procesamiento"
@@ -2514,7 +2552,7 @@ msgstr "Configuración del proyecto"
 msgid "Project Toolbar"
 msgstr "Barra de herramientas del proyecto"
 
-#: PySubtrans/SubtitleProject.py:155
+#: PySubtrans/SubtitleProject.py:156
 msgid "Project file loaded"
 msgstr "Archivo de proyecto cargado"
 
@@ -2522,15 +2560,15 @@ msgstr "Archivo de proyecto cargado"
 msgid "Project file path must be specified."
 msgstr "Se debe especificar la ruta del archivo del proyecto."
 
-#: PySubtrans/SubtitleProject.py:141
+#: PySubtrans/SubtitleProject.py:142
 msgid "Project file {} exists but will not be used"
 msgstr "El archivo de proyecto {} existe pero no se utilizará"
 
-#: PySubtrans/SubtitleProject.py:386
+#: PySubtrans/SubtitleProject.py:387
 msgid "Project file {} not found"
 msgstr "Archivo de proyecto {} no encontrado"
 
-#: GuiSubtrans/NewProjectSettings.py:128
+#: GuiSubtrans/NewProjectSettings.py:127
 msgid "Project instructions set from {file}"
 msgstr "Instrucciones del proyecto establecidas desde {file}"
 
@@ -2546,7 +2584,7 @@ msgstr "Solicitud"
 msgid "Prompt for each translation request"
 msgstr "Solicitud para cada petición de traducción"
 
-#: GuiSubtrans/NewProjectSettings.py:141
+#: GuiSubtrans/NewProjectSettings.py:140
 msgid "Prompt: {text}"
 msgstr "Solicitud: {text}"
 
@@ -2559,11 +2597,11 @@ msgstr "Proveedor"
 msgid "Provider Settings"
 msgstr "Configuración del proveedor"
 
-#: GuiSubtrans/NewProjectSettings.py:171
+#: GuiSubtrans/NewProjectSettings.py:170
 msgid "Provider error: {error}"
 msgstr "Error del proveedor: {error}"
 
-#: GuiSubtrans/SettingsDialog.py:616
+#: GuiSubtrans/SettingsDialog.py:401 GuiSubtrans/SettingsDialog.py:659
 #: GuiSubtrans/Widgets/ProviderSettingsForm.py:100
 msgid "Provider information"
 msgstr "Información del proveedor"
@@ -2572,7 +2610,7 @@ msgstr "Información del proveedor"
 msgid "Provider not specified in options"
 msgstr "Proveedor no especificado en las opciones"
 
-#: PySubtrans/ProviderSettingsView.py:59
+#: PySubtrans/ProviderSettingsView.py:61
 msgid "Provider settings container is not a dictionary"
 msgstr "El contenedor de configuración del proveedor no es un diccionario"
 
@@ -2612,13 +2650,18 @@ msgstr "No se pudo registrar el proveedor local de Qwen: {}"
 msgid "Qwen runtime installation failed: {}"
 msgstr "La instalación del entorno de ejecución de Qwen falló: {}"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:122
+#: PySubtrans/Providers/Clients/OpenAIClient.py:127
 msgid "Rate limit hit, retrying in {backoff_time} seconds..."
 msgstr "Límite de peticiones alcanzado, reintentando en {backoff_time} segundos..."
 
-#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:124
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:129
 msgid "Rate limit hit, retrying in {retry_seconds} seconds..."
 msgstr "Límite de peticiones alcanzado, reintentando en {retry_seconds} segundos..."
+
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:126
+#: PySubtrans/Providers/Clients/OpenAIClient.py:124
+msgid "Rate limit reset is too far away, please try again later"
+msgstr "El restablecimiento del límite de velocidad está demasiado lejano, inténtelo de nuevo más tarde"
 
 #: PySubtrans/Transcription/TranscriptionClient.py:164
 msgid "Rate limited (attempt {}/{}), retrying in {:.0f}s..."
@@ -2632,7 +2675,7 @@ msgstr "Reintentos por fragmento al superar el límite de frecuencia antes de ab
 msgid "Reached max_lines limit of ({lines} lines)... finishing"
 msgstr "Se alcanzó el límite de max_lines de ({lines} líneas)... finalizando"
 
-#: PySubtrans/SubtitleProject.py:375
+#: PySubtrans/SubtitleProject.py:376
 msgid "Reading project data from {}"
 msgstr "Leyendo datos del proyecto desde {}"
 
@@ -2652,7 +2695,7 @@ msgstr "Rehacer la última acción deshecha"
 msgid "Redo {command}"
 msgstr "Rehacer {command}"
 
-#: PySubtrans/SubtitleProject.py:162
+#: PySubtrans/SubtitleProject.py:163
 msgid "Reloading subtitles from the source file"
 msgstr "Recargando subtítulos desde el archivo original"
 
@@ -2748,9 +2791,9 @@ msgstr "Reintento superó la validación"
 msgid "Retrying in {sleep_time} seconds..."
 msgstr "Reintentando en {sleep_time} segundos..."
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:156
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:157
 #: PySubtrans/Providers/Provider_DeepSeek.py:70
-#: PySubtrans/Providers/Provider_OpenRouter.py:151
+#: PySubtrans/Providers/Provider_OpenRouter.py:152
 msgid "Reuse connection for multiple requests (otherwise a new connection is established for each)"
 msgstr "Reutilizar la conexión para varias solicitudes (de lo contrario, se establece una nueva conexión para cada una)"
 
@@ -2858,6 +2901,10 @@ msgstr "Seleccionar el directorio de instalación de Torch"
 msgid "Select a media file to begin."
 msgstr "Seleccione un archivo multimedia para comenzar."
 
+#: GuiSubtrans/SettingsDialog.py:403
+msgid "Select a provider to see more information about it."
+msgstr "Seleccione un proveedor para ver más información sobre él."
+
 #: GuiSubtrans/Widgets/TranscriptionDialog.py:551
 msgid "Select a valid media file first."
 msgstr "Seleccione primero un archivo multimedia válido."
@@ -2866,7 +2913,7 @@ msgstr "Seleccione primero un archivo multimedia válido."
 msgid "Select a video or audio file..."
 msgstr "Seleccione un archivo de vídeo o audio..."
 
-#: GuiSubtrans/Widgets/ProjectSettings.py:426
+#: GuiSubtrans/Widgets/ProjectSettings.py:424
 msgid "Select project to copy settings from"
 msgstr "Selecciona el proyecto del que copiar la configuración"
 
@@ -2937,7 +2984,7 @@ msgstr "Inicia sesión con ChatGPT para traducir usando tu plan de ChatGPT"
 msgid "Sign in with ChatGPT to translate using your ChatGPT plan, instead of an OpenAI API key"
 msgstr "Inicia sesión con ChatGPT para traducir usando tu plan de ChatGPT en lugar de una clave de API de OpenAI"
 
-#: GuiSubtrans/SettingsDialog.py:799 GuiSubtrans/SettingsDialog.py:804
+#: GuiSubtrans/SettingsDialog.py:842 GuiSubtrans/SettingsDialog.py:847
 #: PySubtrans/Auth/ChatGPTAuth.py:99
 msgid "Sign out"
 msgstr "Cerrar sesión"
@@ -2950,7 +2997,7 @@ msgstr "Cierra sesión e inicia sesión de nuevo con ChatGPT"
 msgid "Sign out of ChatGPT, so translation no longer uses your ChatGPT plan"
 msgstr "Cierra sesión en ChatGPT para que la traducción ya no use tu plan de ChatGPT"
 
-#: GuiSubtrans/SettingsDialog.py:799
+#: GuiSubtrans/SettingsDialog.py:842
 msgid "Sign out of ChatGPT? Translation with OpenAI will need you to sign in again."
 msgstr "¿Cerrar sesión de ChatGPT? Para traducir con OpenAI, tendrás que volver a iniciar sesión."
 
@@ -3143,11 +3190,11 @@ msgstr "Detener la traducción si ocurre un error"
 msgid "Stop translation"
 msgstr "Detener traducción"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:152
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:153
 #: PySubtrans/Providers/Provider_Claude.py:116
 #: PySubtrans/Providers/Provider_Gemini.py:89
 #: PySubtrans/Providers/Provider_OpenAI.py:187
-#: PySubtrans/Providers/Provider_OpenRouter.py:147
+#: PySubtrans/Providers/Provider_OpenRouter.py:148
 msgid "Stream translations in realtime as they are generated"
 msgstr "Transmitir traducciones en tiempo real a medida que se generan"
 
@@ -3171,7 +3218,7 @@ msgstr "Modo de sustitución"
 msgid "Substitutions"
 msgstr "Sustituciones"
 
-#: scripts/subtrans_common.py:374
+#: scripts/subtrans_common.py:392
 msgid "Subtitle file contains no translatable content"
 msgstr "El archivo de subtítulos no contiene contenido traducible"
 
@@ -3187,7 +3234,7 @@ msgstr "Los subtítulos no han sido agrupados en lotes"
 msgid "Subtitles must be batched before translation"
 msgstr "Los subtítulos deben agruparse en lotes antes de la traducción"
 
-#: GuiSubtrans/Widgets/ProjectSettings.py:425
+#: GuiSubtrans/Widgets/ProjectSettings.py:423
 msgid "Subtrans Files (*.subtrans);;All Files (*)"
 msgstr "Archivos Subtrans (*.subtrans);;Todos los archivos (*)"
 
@@ -3254,6 +3301,10 @@ msgstr "Terminología"
 msgid "Terminology Map"
 msgstr "Mapa de terminología"
 
+#: PySubtrans/Providers/Gateways/GatewayInformation.py:12
+msgid "Terms & Conditions"
+msgstr "Términos y Condiciones"
+
 #: GuiSubtrans/EditInstructionsDialog.py:30
 msgid "Text Files (*.txt);;All Files (*))"
 msgstr "Archivos de texto (*.txt);;Todos los archivos (*))"
@@ -3285,11 +3336,23 @@ msgstr "La librería de OpenAI está desactualizada y debe ser actualizada"
 
 #: GuiSubtrans/Widgets/TorchSetupDialog.py:524
 msgid "The Torch environment at:\n{path}\n\ndoes not include the {runtime} runtime that {provider} needs.\n\nInstall it into this environment now? It needs about {size} of disk space."
-msgstr "El entorno de Torch en:\n{path}\n\nno incluye el entorno de ejecución {runtime} que necesita {provider}.\n\n¿Instalarlo en este entorno ahora? Necesita aproximadamente {size} de espacio en disco."
+msgstr ""
+"El entorno de Torch en:\n"
+"{path}\n"
+"\n"
+"no incluye el entorno de ejecución {runtime} que necesita {provider}.\n"
+"\n"
+"¿Instalarlo en este entorno ahora? Necesita aproximadamente {size} de espacio en disco."
 
 #: GuiSubtrans/Widgets/TorchSetupDialog.py:515
 msgid "The Torch environment at:\n{path}\n\ndoes not include the {runtime} runtime, and has no Python interpreter to install it with.\n\nSelect a virtual environment, or use the automatic install."
-msgstr "El entorno de Torch en:\n{path}\n\nno incluye el entorno de ejecución {runtime} y no tiene un intérprete de Python con el que instalarlo.\n\nSelecciona un entorno virtual o usa la instalación automática."
+msgstr ""
+"El entorno de Torch en:\n"
+"{path}\n"
+"\n"
+"no incluye el entorno de ejecución {runtime} y no tiene un intérprete de Python con el que instalarlo.\n"
+"\n"
+"Selecciona un entorno virtual o usa la instalación automática."
 
 #: PySubtrans/Providers/Provider_Custom.py:95
 msgid "The address of the server"
@@ -3327,7 +3390,13 @@ msgstr "El idioma predeterminado al que traducir los subtítulos"
 
 #: GuiSubtrans/Widgets/TorchSetupDialog.py:504
 msgid "The environment at:\n{path}\n\nhas the {other} runtime installed. {runtime} needs an environment of its own.\n\nSelect another environment, or use the automatic install."
-msgstr "El entorno en:\n{path}\n\ntiene instalado el entorno de ejecución {other}. {runtime} necesita un entorno propio.\n\nSelecciona otro entorno o usa la instalación automática."
+msgstr ""
+"El entorno en:\n"
+"{path}\n"
+"\n"
+"tiene instalado el entorno de ejecución {other}. {runtime} necesita un entorno propio.\n"
+"\n"
+"Selecciona otro entorno o usa la instalación automática."
 
 #: PySubtrans/Transcription/AudioExtractor.py:287
 msgid "The ffprobe executable paired with ffmpeg was not found: {}"
@@ -3515,7 +3584,7 @@ msgstr "Modelo de transcripción a ejecutar"
 msgid "Transcription produced no subtitles"
 msgstr "La transcripción no produjo subtítulos"
 
-#: GuiSubtrans/SettingsDialog.py:850
+#: GuiSubtrans/SettingsDialog.py:893
 msgid "Transcription provider is not set"
 msgstr "El proveedor de transcripción no está configurado"
 
@@ -3605,7 +3674,7 @@ msgstr "Traduciendo con el servidor en {server_address}{endpoint}"
 msgid "Translating {linecount} lines in {scenecount} scenes"
 msgstr "Traduciendo {linecount} líneas en {scenecount} escenas"
 
-#: PySubtrans/SubtitleError.py:59 PySubtrans/SubtitleProject.py:445
+#: PySubtrans/SubtitleError.py:59 PySubtrans/SubtitleProject.py:446
 #: PySubtrans/SubtitleTranslator.py:155
 msgid "Translation aborted"
 msgstr "Traducción cancelada"
@@ -3618,11 +3687,11 @@ msgstr "La traducción no contiene texto traducido"
 msgid "Translation cost: ${cost:.4f}"
 msgstr "Costo de traducción: ${cost:.4f}"
 
-#: PySubtrans/Providers/Clients/OpenAIClient.py:167
+#: PySubtrans/Providers/Clients/OpenAIClient.py:170
 msgid "Translation error: {error}, retrying in {backoff_time} seconds..."
 msgstr "Error de traducción: {error}, reintentando en {backoff_time} segundos..."
 
-#: PySubtrans/SubtitleProject.py:449
+#: PySubtrans/SubtitleProject.py:450
 msgid "Translation failed, saving partial results"
 msgstr "La traducción falló, guardando resultados parciales"
 
@@ -3650,10 +3719,10 @@ msgstr "Tratar las advertencias de validación, como las líneas largas, como er
 msgid "Truncating batch to remain within max_lines"
 msgstr "Truncando lote para permanecer dentro de max_lines"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:144
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:146
-#: PySubtrans/Providers/Provider_OpenRouter.py:139
-#: PySubtrans/Providers/Provider_OpenRouter.py:141
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:145
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:147
+#: PySubtrans/Providers/Provider_OpenRouter.py:140
+#: PySubtrans/Providers/Provider_OpenRouter.py:142
 msgid "Try a different model family or change filter settings"
 msgstr "Pruebe con otra familia de modelos o cambie la configuración del filtro"
 
@@ -3669,7 +3738,7 @@ msgstr "No se puede adquirir el bloqueo de subtítulos"
 msgid "Unable to confirm ChatGPT sign-out: {error}"
 msgstr "No se pudo confirmar el cierre de sesión de ChatGPT: {error}"
 
-#: GuiSubtrans/NewProjectSettings.py:99
+#: GuiSubtrans/NewProjectSettings.py:98
 msgid "Unable to create option widget for {key}: {error}"
 msgstr "No se puede crear el widget de opción para {key}: {error}"
 
@@ -3719,8 +3788,8 @@ msgstr "No se pudo inicializar el SDK de Anthropic. El proveedor Claude no estar
 msgid "Unable to list audio tracks: {}"
 msgstr "No se pudieron listar las pistas de audio: {}"
 
-#: GuiSubtrans/NewProjectSettings.py:145 GuiSubtrans/NewProjectSettings.py:199
-#: GuiSubtrans/NewProjectSettings.py:217
+#: GuiSubtrans/NewProjectSettings.py:144 GuiSubtrans/NewProjectSettings.py:198
+#: GuiSubtrans/NewProjectSettings.py:216
 msgid "Unable to load instructions from {file}: {error}"
 msgstr "No se pueden cargar instrucciones desde {file}: {error}"
 
@@ -3736,7 +3805,7 @@ msgstr "No se pudieron cargar las opciones del proveedor: {error}"
 msgid "Unable to load subtitles from {file}"
 msgstr "No se pueden cargar subtítulos de {file}"
 
-#: GuiSubtrans/SettingsDialog.py:737
+#: GuiSubtrans/SettingsDialog.py:780
 msgid "Unable to load transcription provider options: {error}"
 msgstr "No se pudieron cargar las opciones del proveedor de transcripción: {error}"
 
@@ -3744,7 +3813,7 @@ msgstr "No se pudieron cargar las opciones del proveedor de transcripción: {err
 msgid "Unable to load transcription providers."
 msgstr "No se pudieron cargar los proveedores de transcripción."
 
-#: GuiSubtrans/SettingsDialog.py:679
+#: GuiSubtrans/SettingsDialog.py:722
 #: GuiSubtrans/Widgets/TranscriptionDialog.py:324
 msgid "Unable to load transcription providers: {error}"
 msgstr "No se pudieron cargar los proveedores de transcripción: {error}"
@@ -3767,7 +3836,7 @@ msgstr "No se pudo analizar la duración del medio"
 
 #: PySubtrans/Providers/Gateways/GatewayProvider.py:276
 #: PySubtrans/Providers/Provider_DeepSeek.py:111
-#: PySubtrans/Providers/Provider_OpenRouter.py:273
+#: PySubtrans/Providers/Provider_OpenRouter.py:277
 msgid "Unable to parse server response as JSON: {response_text}"
 msgstr "No se puede analizar la respuesta del servidor como JSON: {response_text}"
 
@@ -3775,7 +3844,7 @@ msgstr "No se puede analizar la respuesta del servidor como JSON: {response_text
 msgid "Unable to parse transcription response"
 msgstr "No se pudo analizar la respuesta de transcripción"
 
-#: GuiSubtrans/NewProjectSettings.py:233
+#: GuiSubtrans/NewProjectSettings.py:232
 msgid "Unable to preview batches: {error}"
 msgstr "No se pueden previsualizar los lotes: {error}"
 
@@ -3795,7 +3864,7 @@ msgstr "No se pudieron leer los datos de inicio de sesión de ChatGPT: {error}"
 msgid "Unable to read media: {error}"
 msgstr "No se pudo leer el medio: {error}"
 
-#: PySubtrans/SubtitleProject.py:167
+#: PySubtrans/SubtitleProject.py:168
 msgid "Unable to read project file, starting afresh"
 msgstr "No se pudo leer el archivo de proyecto, comenzando de nuevo"
 
@@ -3804,7 +3873,7 @@ msgid "Unable to record dependency evidence: {error}"
 msgstr "No se pudo registrar la evidencia de dependencias: {error}"
 
 #: PySubtrans/Providers/Gateways/GatewayProvider.py:304
-#: PySubtrans/Providers/Provider_OpenRouter.py:299
+#: PySubtrans/Providers/Provider_OpenRouter.py:303
 msgid "Unable to resolve model ID for {model}: {error}"
 msgstr "No se puede resolver el ID del modelo para {model}: {error}"
 
@@ -3825,11 +3894,11 @@ msgstr "No se pudo obtener la lista de modelos de IA disponibles: {error}"
 
 #: PySubtrans/Providers/Gateways/GatewayProvider.py:281
 #: PySubtrans/Providers/Provider_DeepSeek.py:114
-#: PySubtrans/Providers/Provider_OpenRouter.py:276
+#: PySubtrans/Providers/Provider_OpenRouter.py:280
 msgid "Unable to retrieve available models: {error}"
 msgstr "No se pueden obtener modelos disponibles: {error}"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:148
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:149
 #: PySubtrans/Providers/Provider_OpenAI.py:177
 #: PySubtrans/Providers/Provider_OpenAI.py:192
 #: PySubtrans/Providers/Provider_OpenAI.py:209
@@ -3840,15 +3909,15 @@ msgstr "No se pueden obtener los modelos"
 msgid "Unable to retrieve models. Gemini API may be unavailable in your region."
 msgstr "No se pueden recuperar los modelos. La API de Gemini puede no estar disponible en tu región."
 
-#: PySubtrans/SubtitleProject.py:257
+#: PySubtrans/SubtitleProject.py:258
 msgid "Unable to save original subtitles: {}"
 msgstr "No se pudieron guardar los subtítulos originales: {}"
 
-#: scripts/subtrans_common.py:475
+#: scripts/subtrans_common.py:493
 msgid "Unable to save terminology file '{path}': {error}"
 msgstr "No se pudo guardar el archivo de terminología '{path}': {error}"
 
-#: PySubtrans/SubtitleProject.py:268
+#: PySubtrans/SubtitleProject.py:269
 msgid "Unable to save translation: {}"
 msgstr "No se pudo guardar la traducción: {}"
 
@@ -3868,7 +3937,7 @@ msgstr "No se puede deshacer el comando SplitBatchCommand: {error}"
 msgid "Unable to undo SplitScene command: {error}"
 msgstr "No se puede deshacer el comando SplitScene: {error}"
 
-#: GuiSubtrans/NewProjectSettings.py:148
+#: GuiSubtrans/NewProjectSettings.py:147
 msgid "Unable to update settings: {error}"
 msgstr "No se puede actualizar la configuración: {error}"
 
@@ -3888,7 +3957,7 @@ msgstr "Deshaciendo edición de lote ({scene},{batch})"
 msgid "Undoing edit line {line}"
 msgstr "Deshaciendo edición de línea {line}"
 
-#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:146
+#: PySubtrans/Providers/Clients/AzureOpenAIClient.py:149
 msgid "Unexpected error communicating with OpenAI"
 msgstr "Error inesperado al comunicarse con OpenAI"
 
@@ -3898,7 +3967,7 @@ msgstr "Error inesperado al comunicarse con el servidor: {error}"
 
 #: PySubtrans/Providers/Clients/LiteLLMClient.py:183
 #: PySubtrans/Providers/Clients/MistralClient.py:147
-#: PySubtrans/Providers/Clients/OpenAIClient.py:174
+#: PySubtrans/Providers/Clients/OpenAIClient.py:177
 msgid "Unexpected error communicating with the provider"
 msgstr "Error inesperado al comunicarse con el proveedor"
 
@@ -3930,6 +3999,10 @@ msgstr "Estructura inesperada del mensaje del proceso de transcripción"
 #: PySubtrans/Providers/Clients/GeminiClient.py:356
 msgid "Unknown Gemini thinking level {level}, using the model default"
 msgstr "Nivel de razonamiento Gemini desconocido {level}; se usará el valor predeterminado del modelo"
+
+#: scripts/llm-subtrans.py:40
+msgid "Unknown gateway '{name}'. Available gateways: {gateways}"
+msgstr "Puerta de enlace desconocida '{name}'. Puertas de enlace disponibles: {gateways}"
 
 #: PySubtrans/Subtitles.py:77
 msgid "Unknown original text placement '{}', placing the original above the translation"
@@ -3983,8 +4056,8 @@ msgstr "Usar instalación existente"
 msgid "Use parallel threads for translation requests (may be faster but may not work with the server)"
 msgstr "Usar hilos paralelos para solicitudes de traducción (puede ser más rápido pero puede no funcionar con el servidor)"
 
-#: PySubtrans/Providers/Gateways/GatewayProvider.py:121
-#: PySubtrans/Providers/Provider_OpenRouter.py:116
+#: PySubtrans/Providers/Gateways/GatewayProvider.py:122
+#: PySubtrans/Providers/Provider_OpenRouter.py:117
 msgid "Use the default model and hide advanced model options"
 msgstr "Usar el modelo predeterminado y ocultar las opciones avanzadas del modelo"
 
@@ -4066,11 +4139,11 @@ msgstr "Mayor brecha, en segundos, a través de la cual las líneas transcritas 
 msgid "Write the transcription to a subtitle file alongside the media before translating"
 msgstr "Escribe la transcripción en un archivo de subtítulos junto al medio antes de traducir"
 
-#: PySubtrans/SubtitleProject.py:410
+#: PySubtrans/SubtitleProject.py:411
 msgid "Writing project data to {}"
 msgstr "Escribiendo datos del proyecto en {}"
 
-#: GuiSubtrans/SettingsDialog.py:804
+#: GuiSubtrans/SettingsDialog.py:847
 msgid "You are signed out here, but remote sign-out could not be confirmed. You can disconnect LLM-Subtrans in your ChatGPT settings."
 msgstr "Has cerrado sesión aquí, pero no se pudo confirmar el cierre de sesión remoto. Puedes desconectar LLM-Subtrans en la configuración de ChatGPT."
 
@@ -4082,7 +4155,7 @@ msgstr "Estás usando tu plan de ChatGPT"
 msgid "Your ChatGPT session has expired. Sign in again to continue."
 msgstr "Tu sesión de ChatGPT ha caducado. Vuelve a iniciar sesión para continuar."
 
-#: PySubtrans/Options.py:93
+#: PySubtrans/Options.py:94
 msgid "abbreviations"
 msgstr "Abreviaturas"
 
@@ -4090,7 +4163,7 @@ msgstr "Abreviaturas"
 msgid "access_key"
 msgstr "Clave De Acceso"
 
-#: PySubtrans/Options.py:66
+#: PySubtrans/Options.py:67
 msgid "add_right_to_left_markers"
 msgstr "Añadir Marcadores De Derecha A Izquierda"
 
@@ -4140,11 +4213,11 @@ msgstr "audio que supere el límite de 10 minutos, o una solicitud malformada"
 msgid "audio_events"
 msgstr "Eventos de audio"
 
-#: PySubtrans/Options.py:108
+#: PySubtrans/Options.py:109
 msgid "autosave"
 msgstr "Guardado Automático"
 
-#: PySubtrans/Options.py:100
+#: PySubtrans/Options.py:101
 msgid "autosplit_on_error"
 msgstr "División automática en caso de error"
 
@@ -4152,7 +4225,7 @@ msgstr "División automática en caso de error"
 msgid "aws_region"
 msgstr "Región Aws"
 
-#: PySubtrans/Options.py:106
+#: PySubtrans/Options.py:107
 msgid "backoff_time"
 msgstr "Tiempo De Espera"
 
@@ -4160,15 +4233,15 @@ msgstr "Tiempo De Espera"
 msgid "body over 32 MB"
 msgstr "cuerpo de más de 32 MB"
 
-#: PySubtrans/Options.py:82
+#: PySubtrans/Options.py:83
 msgid "break_dialog_on_one_line"
 msgstr "Romper Diálogo En Una Línea"
 
-#: PySubtrans/Options.py:81
+#: PySubtrans/Options.py:82
 msgid "break_long_lines"
 msgstr "Romper Líneas Largas"
 
-#: PySubtrans/Options.py:98
+#: PySubtrans/Options.py:99
 msgid "build_terminology_map"
 msgstr "Crear mapa de terminología"
 
@@ -4180,7 +4253,7 @@ msgstr "Permitir fusión de diferentes hablantes"
 msgid "chatgpt_account"
 msgstr "Cuenta de ChatGPT"
 
-#: PySubtrans/Options.py:97
+#: PySubtrans/Options.py:98
 msgid "convert_wide_dashes"
 msgstr "Convertir Guiones Largos"
 
@@ -4212,18 +4285,18 @@ msgstr "Dispositivo"
 msgid "diarize"
 msgstr "Diarización de hablantes"
 
-#: PySubtrans/Options.py:60
+#: PySubtrans/Options.py:61
 msgid "disabled_cloud_providers"
 msgstr "Proveedores de nube deshabilitados"
-
-#: PySubtrans/Options.py:59
-msgid "disabled_gateways"
-msgstr "Puertas de enlace deshabilitadas"
 
 #: PySubtrans/Transcription/Providers/Clients/MuseTranscriptionClient.py:119
 #: PySubtrans/Transcription/TranscriptionClient.py:245
 msgid "empty response body"
 msgstr "cuerpo de respuesta vacío"
+
+#: PySubtrans/Options.py:60
+msgid "enabled_gateways"
+msgstr "Puertas de enlace habilitadas"
 
 #: PySubtrans/Providers/Provider_Custom.py:0
 #: PySubtrans/Providers/Provider_DeepSeek.py:0
@@ -4234,7 +4307,7 @@ msgstr "Punto Final"
 msgid "endpoint not found"
 msgstr "punto de conexión no encontrado"
 
-#: PySubtrans/Options.py:76
+#: PySubtrans/Options.py:77
 msgid "extend_short_subtitles"
 msgstr "Ampliar subtítulos cortos"
 
@@ -4242,7 +4315,7 @@ msgstr "Ampliar subtítulos cortos"
 msgid "ffmpeg and ffprobe are required for transcription but were not found on PATH"
 msgstr "ffmpeg y ffprobe son necesarios para la transcripción, pero no se encontraron en el PATH"
 
-#: PySubtrans/Options.py:114
+#: PySubtrans/Options.py:115
 msgid "ffmpeg_path"
 msgstr "Ruta de FFmpeg"
 
@@ -4250,11 +4323,11 @@ msgstr "Ruta de FFmpeg"
 msgid "ffprobe was not found alongside the configured ffmpeg executable or on PATH"
 msgstr "No se encontró ffprobe junto al ejecutable de ffmpeg configurado ni en el PATH"
 
-#: PySubtrans/Options.py:92
+#: PySubtrans/Options.py:93
 msgid "filler_words"
 msgstr "Palabras De Relleno"
 
-#: PySubtrans/Options.py:122
+#: PySubtrans/Options.py:123
 msgid "firstrun"
 msgstr "Primera Ejecución"
 
@@ -4262,7 +4335,7 @@ msgstr "Primera Ejecución"
 msgid "free_plan"
 msgstr "Plan Gratuito"
 
-#: PySubtrans/Options.py:96
+#: PySubtrans/Options.py:97
 msgid "full_width_punctuation"
 msgstr "Puntuación Ancho Completo"
 
@@ -4271,11 +4344,11 @@ msgstr "Puntuación Ancho Completo"
 msgid "google-genai dependencies missing, Gemini transcription unavailable ({})"
 msgstr "Faltan las dependencias de google-genai, la transcripción con Gemini no está disponible ({})"
 
-#: PySubtrans/Options.py:64
+#: PySubtrans/Options.py:65
 msgid "include_original"
 msgstr "Incluir Original"
 
-#: PySubtrans/Options.py:62
+#: PySubtrans/Options.py:63
 msgid "instruction_file"
 msgstr "Archivo Instrucciones"
 
@@ -4283,15 +4356,15 @@ msgstr "Archivo Instrucciones"
 msgid "language"
 msgstr "Idioma"
 
-#: PySubtrans/Options.py:113
+#: PySubtrans/Options.py:114
 msgid "last_used_path"
 msgstr "Última Ruta Usada"
 
-#: PySubtrans/Options.py:69
+#: PySubtrans/Options.py:70
 msgid "max_batch_size"
 msgstr "Tamaño Máximo Lote"
 
-#: PySubtrans/Options.py:71
+#: PySubtrans/Options.py:72
 msgid "max_characters"
 msgstr "Máximo Caracteres"
 
@@ -4309,11 +4382,11 @@ msgstr "Duración máxima del fragmento (segundos)"
 msgid "max_completion_tokens"
 msgstr "Máximo Tokens Completados"
 
-#: PySubtrans/Options.py:70
+#: PySubtrans/Options.py:71
 msgid "max_context_summaries"
 msgstr "Máximo Resúmenes Contexto"
 
-#: PySubtrans/Options.py:88
+#: PySubtrans/Options.py:89
 msgid "max_gap_for_merge"
 msgstr "Brecha máxima para fusión"
 
@@ -4321,11 +4394,11 @@ msgstr "Brecha máxima para fusión"
 msgid "max_instruct_tokens"
 msgstr "Máximo Tokens Instrucción"
 
-#: PySubtrans/Options.py:83
+#: PySubtrans/Options.py:84
 msgid "max_line_duration"
 msgstr "Duración Máxima Línea"
 
-#: PySubtrans/Options.py:101
+#: PySubtrans/Options.py:102
 msgid "max_lines"
 msgstr "Máximo Líneas"
 
@@ -4334,20 +4407,20 @@ msgstr "Máximo Líneas"
 msgid "max_new_tokens"
 msgstr "Máximo de tokens nuevos"
 
-#: PySubtrans/Options.py:72
+#: PySubtrans/Options.py:73
 msgid "max_newlines"
 msgstr "Máximo Saltos Línea"
 
-#: PySubtrans/Options.py:104
+#: PySubtrans/Options.py:105
 #: PySubtrans/Transcription/Providers/Provider_Gemini.py:0
 msgid "max_retries"
 msgstr "Máximo Reintentos"
 
-#: PySubtrans/Options.py:73
+#: PySubtrans/Options.py:74
 msgid "max_single_line_length"
 msgstr "Longitud Máxima Línea Única"
 
-#: PySubtrans/Options.py:105
+#: PySubtrans/Options.py:106
 msgid "max_summary_length"
 msgstr "Longitud Máxima Resumen"
 
@@ -4355,7 +4428,7 @@ msgstr "Longitud Máxima Resumen"
 msgid "max_thinking_tokens"
 msgstr "Máximo Tokens Pensamiento"
 
-#: PySubtrans/Options.py:102
+#: PySubtrans/Options.py:103
 msgid "max_threads"
 msgstr "Máximo Hilos"
 
@@ -4372,11 +4445,11 @@ msgstr "Máximo Tokens"
 msgid "merge_eligible_gap"
 msgstr "Brecha admisible para fusión"
 
-#: PySubtrans/Options.py:87
+#: PySubtrans/Options.py:88
 msgid "merge_line_duration"
 msgstr "Duración Fusión Línea"
 
-#: PySubtrans/Options.py:68
+#: PySubtrans/Options.py:69
 msgid "min_batch_size"
 msgstr "Tamaño Mínimo Lote"
 
@@ -4390,11 +4463,11 @@ msgstr "Tamaño Mínimo Lote"
 msgid "min_chunk_seconds"
 msgstr "Duración mínima del fragmento (segundos)"
 
-#: PySubtrans/Options.py:86
+#: PySubtrans/Options.py:87
 msgid "min_gap"
 msgstr "Intervalo mínimo"
 
-#: PySubtrans/Options.py:84
+#: PySubtrans/Options.py:85
 msgid "min_line_duration"
 msgstr "Duración Mínima Línea"
 
@@ -4402,11 +4475,11 @@ msgstr "Duración Mínima Línea"
 msgid "min_p"
 msgstr "Probabilidad mínima (min_p)"
 
-#: PySubtrans/Options.py:74
+#: PySubtrans/Options.py:75
 msgid "min_single_line_length"
 msgstr "Longitud Mínima Línea Única"
 
-#: PySubtrans/Options.py:89
+#: PySubtrans/Options.py:90
 msgid "min_split_chars"
 msgstr "Mínimo Caracteres División"
 
@@ -4445,7 +4518,7 @@ msgstr "multihilo"
 msgid "non-JSON response (check the Server address): {}"
 msgstr "respuesta que no es JSON (verifica la dirección del servidor): {}"
 
-#: PySubtrans/Options.py:90
+#: PySubtrans/Options.py:91
 msgid "normalise_dialog_tags"
 msgstr "Normalizar Etiquetas Diálogo"
 
@@ -4453,39 +4526,39 @@ msgstr "Normalizar Etiquetas Diálogo"
 msgid "only_translation_models"
 msgstr "Solo modelos de traducción"
 
-#: PySubtrans/Options.py:65
+#: PySubtrans/Options.py:66
 msgid "original_text_placement"
 msgstr "Colocación del texto original"
 
-#: PySubtrans/Options.py:78
+#: PySubtrans/Options.py:79
 msgid "postprocess_transcription"
 msgstr "Posprocesar transcripción"
 
-#: PySubtrans/Options.py:77
+#: PySubtrans/Options.py:78
 msgid "postprocess_translation"
 msgstr "Postprocesar Traducción"
 
-#: PySubtrans/Options.py:79
+#: PySubtrans/Options.py:80
 msgid "preprocess_subtitles"
 msgstr "Preprocesar Subtítulos"
 
-#: PySubtrans/Options.py:75
+#: PySubtrans/Options.py:76
 msgid "prevent_overlapping_times"
 msgstr "Prevenir tiempos superpuestos"
 
-#: PySubtrans/Options.py:109
+#: PySubtrans/Options.py:110
 msgid "preview"
 msgstr "vista previa"
 
-#: PySubtrans/Options.py:103
+#: PySubtrans/Options.py:104
 msgid "prewarm_providers"
 msgstr "Precalentar proveedores"
 
-#: PySubtrans/Options.py:107
+#: PySubtrans/Options.py:108
 msgid "project_file"
 msgstr "Archivo de Proyecto"
 
-#: PySubtrans/Options.py:61
+#: PySubtrans/Options.py:62
 msgid "prompt"
 msgstr "Solicitud"
 
@@ -4493,11 +4566,11 @@ msgstr "Solicitud"
 msgid "prompt_template"
 msgstr "Plantilla Solicitud"
 
-#: PySubtrans/Options.py:56
+#: PySubtrans/Options.py:57
 msgid "provider"
 msgstr "Proveedor"
 
-#: PySubtrans/Options.py:58
+#: PySubtrans/Options.py:59
 msgid "provider_settings"
 msgstr "Configuración Proveedor"
 
@@ -4551,15 +4624,15 @@ msgstr "Límite Tasa"
 msgid "reasoning_effort"
 msgstr "Esfuerzo Razonamiento"
 
-#: PySubtrans/Options.py:112
+#: PySubtrans/Options.py:113
 msgid "reload"
 msgstr "recargar"
 
-#: PySubtrans/Options.py:91
+#: PySubtrans/Options.py:92
 msgid "remove_filler_words"
 msgstr "Eliminar Palabras De Relleno"
 
-#: PySubtrans/Options.py:111
+#: PySubtrans/Options.py:112
 msgid "reparse"
 msgstr "reanalizar"
 
@@ -4575,11 +4648,11 @@ msgstr "Penalización por repetición"
 msgid "request_timeout"
 msgstr "Tiempo de espera de la solicitud"
 
-#: PySubtrans/Options.py:110
+#: PySubtrans/Options.py:111
 msgid "retranslate"
 msgstr "retraducir"
 
-#: PySubtrans/Options.py:99
+#: PySubtrans/Options.py:100
 msgid "retry_on_error"
 msgstr "Reintentar En Error"
 
@@ -4592,15 +4665,15 @@ msgstr "Reutilizar Cliente"
 msgid "same_speaker_merge_eligible_gap"
 msgstr "Brecha admisible para fusión del mismo hablante"
 
-#: PySubtrans/Options.py:80
+#: PySubtrans/Options.py:81
 msgid "save_preprocessed_subtitles"
 msgstr "Guardar Subtítulos Preprocesados"
 
-#: PySubtrans/Options.py:67
+#: PySubtrans/Options.py:68
 msgid "scene_threshold"
 msgstr "Umbral Escena"
 
-#: PySubtrans/Options.py:85
+#: PySubtrans/Options.py:86
 msgid "seconds_per_character"
 msgstr "Segundos por carácter"
 
@@ -4625,7 +4698,7 @@ msgstr "Url Servidor"
 msgid "single threaded"
 msgstr "de un solo hilo"
 
-#: PySubtrans/Options.py:117
+#: PySubtrans/Options.py:118
 msgid "stop_on_error"
 msgstr "Detener En Error"
 
@@ -4637,7 +4710,7 @@ msgstr "Detener En Error"
 msgid "stream_responses"
 msgstr "Transmitir respuestas"
 
-#: PySubtrans/Options.py:94
+#: PySubtrans/Options.py:95
 msgid "substitution_mode"
 msgstr "Modo Sustitución"
 
@@ -4653,7 +4726,7 @@ msgstr "Soporta Hilos Paralelos"
 msgid "supports_system_messages"
 msgstr "Soporta Mensajes Sistema"
 
-#: PySubtrans/Options.py:63
+#: PySubtrans/Options.py:64
 msgid "target_language"
 msgstr "Idioma Destino"
 
@@ -4671,7 +4744,7 @@ msgstr "Temperatura"
 msgid "the credential was not accepted"
 msgstr "la credencial no fue aceptada"
 
-#: PySubtrans/Options.py:120
+#: PySubtrans/Options.py:121
 msgid "theme"
 msgstr "Tema"
 
@@ -4696,19 +4769,19 @@ msgstr "Factor de corrección de tiempo"
 msgid "transcribe_whole_clip"
 msgstr "Transcribir el clip completo"
 
-#: PySubtrans/Options.py:115
+#: PySubtrans/Options.py:116
 msgid "transcription_ffmpeg_available"
 msgstr "FFmpeg disponible para transcripción"
 
-#: PySubtrans/Options.py:57
+#: PySubtrans/Options.py:58
 msgid "transcription_provider"
 msgstr "Proveedor de transcripción"
 
-#: PySubtrans/Options.py:116
+#: PySubtrans/Options.py:117
 msgid "transcription_torch_device"
 msgstr "Dispositivo de PyTorch para transcripción"
 
-#: PySubtrans/Options.py:121
+#: PySubtrans/Options.py:122
 msgid "ui_language"
 msgstr "Idioma Interfaz"
 
@@ -4728,19 +4801,19 @@ msgstr "Usar modelo predeterminado"
 msgid "use_httpx"
 msgstr "Usar Httpx"
 
-#: PySubtrans/Options.py:55
+#: PySubtrans/Options.py:56
 msgid "version"
 msgstr "Versión"
 
-#: PySubtrans/Options.py:118
+#: PySubtrans/Options.py:119
 msgid "warnings_as_errors"
 msgstr "Tratar advertencias como errores"
 
-#: PySubtrans/Options.py:95
+#: PySubtrans/Options.py:96
 msgid "whitespaces_to_newline"
 msgstr "Espacios A Salto De Línea"
 
-#: PySubtrans/Options.py:119
+#: PySubtrans/Options.py:120
 msgid "write_backup"
 msgstr "Escribir Copia Seguridad"
 
@@ -4768,11 +4841,11 @@ msgstr "{command} deshecha."
 msgid "{command} was successful."
 msgstr "{command} realizada correctamente."
 
-#: GuiSubtrans/GuiHelpers.py:141 GuiSubtrans/ViewModel/BatchItem.py:231
+#: GuiSubtrans/GuiHelpers.py:153 GuiSubtrans/ViewModel/BatchItem.py:231
 msgid "{count} lines"
 msgstr "{count} líneas"
 
-#: GuiSubtrans/GuiHelpers.py:143
+#: GuiSubtrans/GuiHelpers.py:155
 msgid "{count} lines translated"
 msgstr "{count} líneas traducidas"
 
@@ -4784,7 +4857,7 @@ msgstr "{count} traducidas"
 msgid "{done} of {total} batches translated"
 msgstr "{done} de {total} lotes traducidos"
 
-#: GuiSubtrans/GuiHelpers.py:145
+#: GuiSubtrans/GuiHelpers.py:157
 msgid "{done} of {total} lines translated"
 msgstr "{done} de {total} líneas traducidas"
 
@@ -4792,7 +4865,7 @@ msgstr "{done} de {total} líneas traducidas"
 msgid "{lines} lines in {batches} batches"
 msgstr "{lines} líneas en {batches} lotes"
 
-#: GuiSubtrans/NewProjectSettings.py:289
+#: GuiSubtrans/NewProjectSettings.py:288
 msgid "{lines} lines in {scenes} scenes and {batches} batches"
 msgstr "{lines} líneas en {scenes} escenas y {batches} lotes"
 
@@ -4846,6 +4919,12 @@ msgstr "~5.5 GB"
 #: PySubtrans/Transcription/Torch/LocalRuntime.py:92
 msgid "~600 MB"
 msgstr "~600 MB"
+
+#~ msgid "Choose which cloud providers and gateways appear in the translation provider lists."
+#~ msgstr "Elige qué proveedores de la nube y pasarelas aparecen en las listas de proveedores de traducción."
+
+#~ msgid "disabled_gateways"
+#~ msgstr "Puertas de enlace deshabilitadas"
 
 #~ msgid "A different external Torch installation was already selected. Restart the application after changing Torch installation settings."
 #~ msgstr "Ya se seleccionó una instalación externa de Torch diferente. Reinicia la aplicación después de cambiar la configuración de instalación de Torch."

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication
 from GuiSubtrans.GuiHelpers import GetProviderDropdownValues, GetTranscriptionProviderDropdownValues
 from GuiSubtrans.Widgets.OptionsWidgets import DropdownHeader, DropdownOptionWidget
 from PySubtrans.Helpers.TestCases import LoggedTestCase
+from PySubtrans.SettingsType import SettingsType
 from PySubtrans.Transcription.TranscriptionProvider import TranscriptionProvider, TranscriptionProviderKind
 from PySubtrans.TranslationProvider import ProviderKind, TranslationProvider
 
@@ -47,17 +48,18 @@ class TestProviderDropdownValues(LoggedTestCase):
         self.assertLoggedEqual("one heading per kind", 3, header_count)
         self.assertLoggedIsInstance("list starts with a heading", values[0], DropdownHeader)
 
-    def test_disabled_gateways_are_excluded(self) -> None:
+    def test_gateways_not_enabled_are_excluded(self) -> None:
         names = [_DropdownDirectProvider.name, _DropdownGatewayProvider.name, _DropdownCustomProvider.name]
-        values = GetProviderDropdownValues(names, [_DropdownGatewayProvider.name, _DropdownDirectProvider.name])
-        self.assertLoggedEqual("disabled gateway removed, direct provider retained",
+        values = GetProviderDropdownValues(names, SettingsType({'enabled_gateways': [_DropdownDirectProvider.name]}))
+        self.assertLoggedEqual("gateway not enabled removed, direct provider retained",
                                [_DropdownDirectProvider.name, _DropdownCustomProvider.name],
                                [value for value in values if isinstance(value, str)])
         self.assertLoggedEqual("no gateway heading", 2, sum(isinstance(value, DropdownHeader) for value in values))
 
     def test_disabled_cloud_provider_removes_its_group(self) -> None:
         names = [_DropdownDirectProvider.name, _DropdownCloudProvider.name, _DropdownGatewayProvider.name]
-        values = GetProviderDropdownValues(names, [], [_DropdownCloudProvider.name])
+        settings = SettingsType({'enabled_gateways': [_DropdownGatewayProvider.name], 'disabled_cloud_providers': [_DropdownCloudProvider.name]})
+        values = GetProviderDropdownValues(names, settings)
         self.assertLoggedEqual("cloud removed", [_DropdownDirectProvider.name, _DropdownGatewayProvider.name],
                                [value for value in values if isinstance(value, str)])
         self.assertLoggedEqual("empty cloud group omitted", 2, sum(isinstance(value, DropdownHeader) for value in values))

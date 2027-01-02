@@ -1,6 +1,6 @@
 # LLM-Subtrans Development Guide
 
-Project uses Python 3.10+. NEVER import or use deprecated typing members like List, Union or Iterator.
+Project uses Python 3.11+. NEVER import or use deprecated typing members like List, Union or Iterator.
 
 GUI framework is PySide6, be sure to use the correct syntax (e.g. scoped enum values).
 

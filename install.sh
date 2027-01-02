@@ -144,10 +144,10 @@ if ! python3 --version &>/dev/null; then
 fi
 
 PYTHON_VERSION=$(python3 --version 2>&1 | awk '{print $2}')
-MIN_VERSION="3.10.0"
+MIN_VERSION="3.11.0"
 
 if [[ "$(printf '%s\n' "$MIN_VERSION" "$PYTHON_VERSION" | sort -V | head -n1)" != "$MIN_VERSION" ]]; then
-    echo "Detected Python version is less than 3.10.0. Please upgrade your Python version."
+    echo "Detected Python version is less than 3.11.0. Please upgrade your Python version."
     exit 1
 else
     echo "Python version is compatible."

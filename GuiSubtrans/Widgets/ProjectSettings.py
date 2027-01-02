@@ -246,9 +246,7 @@ class ProjectSettings(QGroupBox):
     def _get_enabled_providers(self) -> list[str]:
         """Return provider names allowed by the application's visibility settings."""
         options = self.datamodel.project_options if self.datamodel else None
-        disabled_gateways = options.get_str_list('disabled_gateways') if options else []
-        disabled_cloud = options.get_str_list('disabled_cloud_providers') if options else []
-        values = GetProviderDropdownValues(self.provider_list, disabled_gateways, disabled_cloud)
+        values = GetProviderDropdownValues(self.provider_list, options)
         return [name for name in values if not isinstance(name, DropdownHeader)]
 
     def _add_row(self, key, label_widget, input_widget):

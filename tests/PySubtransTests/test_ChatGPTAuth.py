@@ -79,7 +79,7 @@ def MakeTokenResponse(nonce : str, client_id : str = ISSUED_CLIENT_ID, scope : s
     return {
         'access_token': 'access-1',
         'refresh_token': 'refresh-1',
-        'id_token': MakeIdToken({'aud': client_id, 'nonce': nonce, 'exp': time.time() + 3600, 'email': 'user@example.com'}),
+        'id_token': MakeIdToken({'aud': client_id, 'nonce': nonce, 'exp': time.time() + 3600}),
         'expires_in': 3600,
         'scope': scope,
         'token_type': 'Bearer',
@@ -96,7 +96,6 @@ def SignedInStore(expires_in : float = 3600.0) -> MemoryCredentialStore:
             'id_token': 'id-token',
             'expires_at': time.time() + expires_in,
             'scope': SCOPES,
-            'email': 'user@example.com',
         }
     })
 
@@ -150,7 +149,6 @@ class ChatGPTSignInTests(LoggedTestCase):
         self.assertLoggedEqual('redirect uri', REDIRECT_URI, form.get('redirect_uri'))
         self.assertLoggedEqual('stored client id', ISSUED_CLIENT_ID, store.data.get('client_id'))
         self.assertLoggedTrue('signed in', auth.is_signed_in)
-        self.assertLoggedEqual('account', 'user@example.com', auth.account)
         self.assertLoggedEqual('access token', 'access-1', credentials.access_token)
 
     @skip_if_debugger_attached
@@ -180,7 +178,7 @@ class ChatGPTSignInTests(LoggedTestCase):
         cases = {
             'nonce mismatch': lambda nonce: MakeTokenResponse('other-nonce'),
             'audience mismatch': lambda nonce: MakeTokenResponse(nonce, client_id='oaiapp_other'),
-            'plan usage not granted': lambda nonce: MakeTokenResponse(nonce, scope='openid profile email offline_access'),
+            'plan usage not granted': lambda nonce: MakeTokenResponse(nonce, scope='openid offline_access'),
         }
 
         for name, make_response in cases.items():

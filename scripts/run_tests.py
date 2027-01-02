@@ -16,7 +16,7 @@ import regex
 base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, base_path)
 
-from PySubtrans.Helpers.Tests import ReportBlockedTempFailures, create_logfile, end_logfile, separator
+from PySubtrans.Helpers.Tests import FindSubtitleFiles, ReportBlockedTempFailures, create_logfile, end_logfile, separator
 from tests.unit_tests import discover_tests
 
 total_run = 0
@@ -59,8 +59,9 @@ def _check_pyright_available() -> bool:
 def _run_pyright(base_path: str) -> tuple[bool, dict|None]:
     """Run pyright and return (success, json_result)."""
     try:
+        # Passing a path would override the include list in pyproject.toml and check untracked folders too
         result = subprocess.run(
-            [sys.executable, "-m", "pyright", "--outputjson", base_path],
+            [sys.executable, "-m", "pyright", "--outputjson"],
             capture_output=True,
             text=True,
             timeout=300,  # 5 minutes
@@ -381,6 +382,12 @@ def run_functional_tests(tests_directory, subtitles_directory, results_directory
     global total_run, total_failures
     test_files_run = 0
     test_files_failed = 0
+
+    # The subtitles are not part of the repository, so there may not be any
+    if not FindSubtitleFiles(subtitles_directory):
+        summary_lines.append(f"  {'Functional':<16} | SKIPPED (no files in test_subtitles)")
+        return test_files_run, test_files_failed
+
     for filename in os.listdir(tests_directory):
         if test_name and filename != f"{test_name}.py":
             continue

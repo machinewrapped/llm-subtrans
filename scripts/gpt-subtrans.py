@@ -40,7 +40,7 @@ try:
         auth = ChatGPTAuth(proxy=getattr(args, 'proxy', None))
         if not auth.is_signed_in:
             auth.SignIn(open_browser=OpenSignInPage)
-        logging.info(f"Using ChatGPT plan for {auth.account or 'the signed-in account'}")
+        logging.info("Using ChatGPT plan for the signed-in account")
 
     # Only override the setting when asked, so OPENAI_USE_CHATGPT_PLAN still applies
     auth_settings = { 'use_chatgpt_plan': True } if args.chatgpt else {}

@@ -57,7 +57,7 @@ default_settings = {
     'provider': env_str('PROVIDER', None),
     'transcription_provider': env_str('TRANSCRIPTION_PROVIDER', "OpenRouter"),
     'provider_settings': SettingsType({}),
-    'disabled_gateways': [],
+    'enabled_gateways': ['OpenRouter'],
     'disabled_cloud_providers': [],
     'prompt': env_str('PROMPT', default_user_prompt),
     'instruction_file': env_str('INSTRUCTION_FILE', None),
@@ -366,11 +366,37 @@ class Options(SettingsType):
             directory = qwen_settings.pop('torch_installation_directory')
             qwen_settings.setdefault('qwen_installation_directory', directory)
 
+        if VersionNumberLessThan(self.version, 'v1.9.0'):
+            self._enable_configured_gateways()
+
         self._update_renamed_providers()
 
         latest_version  : str = str(default_settings['version'])
 
         self['version'] = latest_version
+
+    def _enable_configured_gateways(self) -> None:
+        """
+        Keep the gateways a user already relies on when gateways become opt-in.
+        Gateways were offered unless disabled, so enable OpenRouter, the selected provider and those with a saved API key.
+        Providers of other kinds may be listed too: the setting is only consulted for gateways.
+        """
+        disabled : list[str] = self.get_str_list('disabled_gateways')
+        self.pop('disabled_gateways', None)
+
+        candidates : list[str] = ['OpenRouter']
+        if self.provider:
+            candidates.append(self.provider)
+
+        candidates.extend(name for name, settings in self.provider_settings.items()
+                          if not name.endswith(' Transcription') and settings.get_str('api_key'))
+
+        enabled : list[str] = []
+        for name in candidates:
+            if name not in disabled and name not in enabled:
+                enabled.append(name)
+
+        self['enabled_gateways'] = enabled
 
     def _update_renamed_providers(self) -> None:
         """
@@ -390,7 +416,7 @@ class Options(SettingsType):
             if name in renames:
                 self[key] = renames[name]
 
-        for key in ('disabled_gateways', 'disabled_cloud_providers'):
+        for key in ('enabled_gateways', 'disabled_cloud_providers'):
             names : list[str] = self.get_str_list(key)
             if any(name in renames for name in names):
                 self[key] = [renames.get(name, name) for name in names]

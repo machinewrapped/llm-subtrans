@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Providers.Gateways.APIRoute import API_ROUTE, APIRouteProvider
@@ -24,10 +24,10 @@ class TestAPIRouteProvider(LoggedTestCase):
             {'id': None},
             None,
         ]
-        response = httpx.Response(200, json={'data': rows}, request=httpx.Request('GET', 'https://global.api-route.com/v1/models'))
+        response = httpx2.Response(200, json={'data': rows}, request=httpx2.Request('GET', 'https://global.api-route.com/v1/models'))
         provider = APIRouteProvider(SettingsType({'api_key': 'test-key'}))
 
-        with patch('httpx.Client') as client_class:
+        with patch('httpx2.Client') as client_class:
             client_class.return_value.__enter__.return_value.get.return_value = response
             models = provider.GetAvailableModels()
 

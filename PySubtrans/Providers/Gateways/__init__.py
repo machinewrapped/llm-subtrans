@@ -12,6 +12,7 @@ from . import APIRoute
 from . import Atlara
 from . import AtlasCloud
 from . import DemonRoute
+from . import Hopscotch
 from . import ImpactRelay
 from . import MartLLM
 from . import Opper

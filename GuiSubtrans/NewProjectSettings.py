@@ -56,8 +56,7 @@ class NewProjectSettings(QDialog):
         self.settings = datamodel.project_options.GetSettings()
 
         self.providers = datamodel.available_providers
-        provider_values = GetProviderDropdownValues(self.providers, self.settings.get_str_list('disabled_gateways'),
-                                                    self.settings.get_str_list('disabled_cloud_providers'))
+        provider_values = GetProviderDropdownValues(self.providers, self.settings)
         self.OPTIONS['provider'] = (provider_values, self.OPTIONS['provider'][1])
         self.settings['provider'] = datamodel.provider
 
@@ -248,7 +247,6 @@ class NewProjectSettings(QDialog):
 
     def _wait_for_threads(self):
         if self.preview_threads:
-            QThread.msleep(500)
             with QMutexLocker(self.preview_mutex):
                 for thread in self.preview_threads:
                     thread.update_preview.disconnect(self._update_preview_widget)

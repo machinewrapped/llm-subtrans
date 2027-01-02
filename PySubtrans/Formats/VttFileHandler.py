@@ -17,7 +17,7 @@ class VttFileHandler(SubtitleFileHandler):
     """
     Native WebVTT subtitle format handler with metadata pass-through.
     
-    Captures VTT-specific features like cue settings, STYLE blocks, and voice tags
+    Captures VTT-specific features like cue settings, STYLE and REGION blocks, and voice tags
     as metadata for round-trip preservation while focusing on translation workflow.
     """
     
@@ -29,6 +29,7 @@ class VttFileHandler(SubtitleFileHandler):
     )
     _VOICE_TAG_PATTERN = regex.compile(r'^\s*<v((?:\.[\w-]+)*)(?:\s+([^>]+))?>((?:(?!</?v).)*)</v>\s*$', regex.DOTALL)
     _STYLE_BLOCK_START = regex.compile(r'^\s*STYLE\s*$')
+    _REGION_BLOCK_START = regex.compile(r'^\s*REGION\s*$')
     _NOTE_BLOCK_START = regex.compile(r'^\s*NOTE(?:\s.*)?$')
 
     def load_file(self, path: str) -> SubtitleData:
@@ -92,6 +93,12 @@ class VttFileHandler(SubtitleFileHandler):
                 output_lines.append(note_block)
             output_lines.append('')
         
+        vtt_regions = data.metadata.get('vtt_regions', [])
+        for region_block in vtt_regions:
+            output_lines.append('REGION')
+            output_lines.append(region_block)
+            output_lines.append('')
+        
         vtt_styles = data.metadata.get('vtt_styles', [])
         for style_block in vtt_styles:
             output_lines.append('STYLE')
@@ -139,6 +146,7 @@ class VttFileHandler(SubtitleFileHandler):
             header_end_idx += 1
         
         return {
+            'vtt_regions': [],
             'vtt_styles': [],
             'vtt_notes': [],
             'header_text': header_lines[0] if len(header_lines) == 1 else '\n'.join(header_lines),
@@ -162,6 +170,13 @@ class VttFileHandler(SubtitleFileHandler):
             
             if not line:
                 i += 1
+                continue
+            
+            # A cue identifier may also be "REGION", so make sure no timestamp follows
+            if self._REGION_BLOCK_START.match(line) and not self._is_cue_identifier(lines, i):
+                region_block, i = self._parse_region_block(lines, i + 1)
+                if region_block:
+                    file_metadata['vtt_regions'].append(region_block)
                 continue
             
             if self._STYLE_BLOCK_START.match(line):
@@ -191,7 +206,7 @@ class VttFileHandler(SubtitleFileHandler):
         cue_id = None
         timestamp_line_idx = i
         
-        if i + 1 < len(lines) and self._TIMESTAMP_PATTERN.match(lines[i + 1].strip()):
+        if self._is_cue_identifier(lines, i):
             cue_id = lines[i].strip()
             timestamp_line_idx = i + 1
         
@@ -226,6 +241,10 @@ class VttFileHandler(SubtitleFileHandler):
         
         return subtitle_line, next_idx
     
+    def _is_cue_identifier(self, lines : list[str], index : int) -> bool:
+        """Check if the line at index is followed by a cue timestamp."""
+        return index + 1 < len(lines) and bool(self._TIMESTAMP_PATTERN.match(lines[index + 1].strip()))
+    
     def _parse_cue_text(self, lines: list[str], start_idx: int) -> tuple[str, int]:
         """Parse multi-line cue text."""
         cue_text_lines = []
@@ -247,6 +266,17 @@ class VttFileHandler(SubtitleFileHandler):
         seconds = total_seconds % 60
         
         return f"{hours:02d}:{minutes:02d}:{seconds:02d}.{milliseconds:03d}"
+    
+    def _parse_region_block(self, lines : list[str], start_idx : int) -> tuple[str|None, int]:
+        """Parse a REGION block and return (region_settings, next_index)."""
+        region_lines = []
+        i = start_idx
+        
+        while i < len(lines) and lines[i].strip():
+            region_lines.append(lines[i])
+            i += 1
+        
+        return '\n'.join(region_lines) if region_lines else None, i
     
     def _parse_style_block(self, lines, start_idx):
         """Parse a STYLE block and return (style_content, next_index)."""

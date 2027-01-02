@@ -62,14 +62,20 @@ def _display_language_names(display_language : str) -> dict[str, str]:
 
 
 def _lookup_language_name(name : str, display_language : str|None) -> str|None:
-    """Find a CLDR code for a language name, trying English, the display language, then endonyms."""
+    """Find a CLDR code for a language name in English or the display language."""
     key = name.casefold()
     code = _english_language_names().get(key)
     if code is None and display_language:
         code = _display_language_names(display_language).get(key)
-    if code is None:
-        code = _language_endonyms().get(key)
     return code
+
+
+def _parse_language_code(code : str) -> Locale|None:
+    """Parse a language code with either separator, or return None if it is not one."""
+    try:
+        return Locale.parse(code.replace('-', '_'))
+    except (UnknownLocaleError, ValueError, TypeError):
+        return None
 
 
 def ResolveLanguage(hint : str|None, display_language : str|None = None) -> Locale|None:
@@ -85,17 +91,20 @@ def ResolveLanguage(hint : str|None, display_language : str|None = None) -> Loca
         return None
 
     text = hint.strip()
-    code = _lookup_language_name(text, display_language) or text.replace('-', '_')
+    code = _lookup_language_name(text, display_language) or text
 
     # ffprobe uses `und` for an unlabeled track. Babel's likely-subtag
     # fallback maps that sentinel to English, which is never a safe guess.
-    if code.casefold() == 'und' or code.casefold().startswith('und_'):
+    if code.casefold().replace('-', '_').split('_')[0] == 'und':
         return None
 
-    try:
-        return Locale.parse(code)
-    except (UnknownLocaleError, ValueError, TypeError):
-        return None
+    locale = _parse_language_code(code)
+    if locale is not None:
+        return locale
+
+    # Endonyms come last because building the table loads the data for every language
+    endonym_code = _language_endonyms().get(text.casefold())
+    return _parse_language_code(endonym_code) if endonym_code else None
 
 
 def LanguageName(locale : Locale) -> str|None:

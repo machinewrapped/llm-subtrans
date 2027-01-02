@@ -23,7 +23,7 @@ import sys
 import ast
 import subprocess
 import time
-import httpx
+import httpx2
 from datetime import datetime, timezone
 
 # Load environment variables from .env file
@@ -92,7 +92,7 @@ def _translate_batch(batch: dict[str,str], target_language: str, language_name: 
     try:
         print(f"  Calling OpenRouter API to translate {len(batch)} strings to {language_name}...")
 
-        with httpx.Client(timeout=300) as client:
+        with httpx2.Client(timeout=300) as client:
             response = client.post(
                 'https://openrouter.ai/api/v1/chat/completions',
                 headers=headers,
@@ -135,7 +135,7 @@ def _translate_batch(batch: dict[str,str], target_language: str, language_name: 
 
             return {}
 
-    except httpx.RequestError as e:
+    except httpx2.RequestError as e:
         print(f"Request error calling OpenRouter API: {e}")
         return {}
     except Exception as e:

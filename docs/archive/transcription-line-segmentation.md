@@ -1,5 +1,7 @@
 # Transcription Line Segmentation
 
+**Archived.** This is a record of an investigation in September 2026, and is not kept up to date. See [transcription-tuning.md](../transcription-tuning.md) for the current guidance.
+
 Transcribed Korean runs to lines too long to read, and the translation inherits them, because each source cue becomes one translated cue (#477). This document covers how lines were built, the levers tried and what they showed, and the change made: every sentence end, full stops included, now starts a new line.
 
 The evidence comes from MAI Transcribe 2 and Gemini captures, replayed against the line builder with prototype variants patched in, and judged blind by Codex (`gpt-6-luna`).
@@ -60,7 +62,7 @@ Packing fills each line in order until the next sentence will not fit, so lines 
 
 ## Evidence
 
-Captures: `transcription_tests/natural_city_openrouter.json` (no diarization) and `natural_city_openrouter_diarized.json`. Figures use the diarized capture. `main` at 5 s reproduces the reported file exactly: 830 lines against 828, with identical cues at 21:22.
+Natural City was captured from MAI with and without diarization. Figures use the diarized capture. `main` at 5 s reproduces the reported file exactly: 830 lines against 828, with identical cues at 21:22.
 
 ### What MAI returns
 
@@ -93,7 +95,7 @@ Forced breaks at every full stop add about 100 brief cues in each language.
 
 ### Blind assessment
 
-Codex (`gpt-6-luna`) compared two 25-minute windows (minutes 8-33 and 65-90) at 5 s, without the key. Files are in `transcription_tests/assess/round13` to `round15`, with keys alongside the folders. Rounds 13 to 16 preferred the current code, with medium confidence, but the prompts for rounds 13 to 15 had flaws that undermine their verdicts (see below). Round 17 preferred full stops.
+Codex (`gpt-6-luna`) compared two 25-minute windows (minutes 8-33 and 65-90) at 5 s, without the key. Rounds 13 to 16 preferred the current code, with medium confidence, but the prompts for rounds 13 to 15 had flaws that undermine their verdicts (see below). Round 17 preferred full stops.
 
 - **Round 13, forced breaks at full stops:** objected to brief cues, 49 against 79 and 54 against 86 at 1 s or less, such as `선배.` and `친구 없죠?` at 0.8 s each.
 - **Round 14, forced breaks with the speech-estimate cap:** objected to cuts inside sentences, such as `4명의 폭주 사이보그가` / `인간의 DNA가 저장된…`. The cap also stranded `네.` for 0.24 s by blocking a merge.
@@ -122,7 +124,7 @@ With enough display time, breaks at full stops are preferred. What remains is de
 
 ### Site-by-site assessment
 
-Rounds 18 to 20 judged every place where the two versions differ, rather than whole windows. Both versions were replayed with the round 17 evaluation adjustments (factor 0.7 and the 1.2 s floor). Each site showed the two versions as X and Y, in random order per site, and the assessor chose X, Y or same for someone watching the film. Files are in `transcription_tests/assess/round18`, `round19_*` and `round20_*`, with keys and site features alongside.
+Rounds 18 to 20 judged every place where the two versions differ, rather than whole windows. Both versions were replayed with the round 17 evaluation adjustments (factor 0.7 and the 1.2 s floor). Each site showed the two versions as X and Y, in random order per site, and the assessor chose X, Y or same for someone watching the film.
 
 | Capture | Sites | Sentence ends preferred | Current code preferred | High confidence |
 |---|---|---|---|---|

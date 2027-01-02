@@ -3,7 +3,7 @@ import time
 import openai       # type: ignore
 
 from PySubtrans.Helpers.Localization import _
-from PySubtrans.Helpers.Parse import ParseDelayFromHeader
+from PySubtrans.Helpers.Parse import ParseRateLimitDelay
 from PySubtrans.Helpers import FormatMessages
 from PySubtrans.Translation import Translation
 from PySubtrans.TranslationClient import TranslationClient
@@ -118,16 +118,19 @@ class AzureOpenAIClient(TranslationClient):
                 return response
 
             except openai.RateLimitError as e:
-                retry_after = e.response.headers.get('x-ratelimit-reset-requests') or e.response.headers.get('Retry-After')
-                if retry_after:
-                    retry_seconds = ParseDelayFromHeader(retry_after)
+                if getattr(e, 'code', None) == 'insufficient_quota':
+                    raise TranslationImpossibleError(_("OpenAI account quota reached, please upgrade your plan"), error=e) from e
+
+                retry_seconds = ParseRateLimitDelay(e.response.headers, self.backoff_time * 2.0**retry)
+                if retry_seconds is None:
+                    raise TranslationImpossibleError(_("Rate limit reset is too far away, please try again later"), error=e) from e
+
+                if retry < self.max_retries and not self.aborted:
                     self._emit_warning(_("Rate limit hit, retrying in {retry_seconds} seconds...").format(
                         retry_seconds=retry_seconds
                     ))
                     time.sleep(retry_seconds)
                     continue
-                else:
-                    raise TranslationImpossibleError(_("OpenAI account quota reached, please upgrade your plan"))
 
             except openai.APITimeoutError as e:
                 if retry < self.max_retries and not self.aborted:

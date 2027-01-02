@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    import httpx
+    import httpx2
 
 from PySubtrans.Helpers.Localization import _
 from PySubtrans.Helpers.Parse import ParseDelayFromHeader
@@ -142,7 +142,7 @@ class TranscriptionClient:
 
     def _PostRequestWithRetry(self, url : str, *, headers : dict|None = None,
                               json_body : dict|None = None,
-                              files : dict|None = None) -> httpx.Response:
+                              files : dict|None = None) -> httpx2.Response:
         """
         POST with automatic retry on HTTP 429 (rate-limited).
 
@@ -169,7 +169,7 @@ class TranscriptionClient:
 
         return response
 
-    def _RetryDelayFromResponse(self, response : httpx.Response, attempt : int) -> float|None:
+    def _RetryDelayFromResponse(self, response : httpx2.Response, attempt : int) -> float|None:
         """
         Compute a retry delay from a 429 response, or None to give up.
 
@@ -198,7 +198,7 @@ class TranscriptionClient:
         POST to a transcription endpoint and return the parsed JSON dict.
 
         Handles the common pattern shared by HTTP-based transcription clients:
-        open an httpx.Client with timeout and optional proxy, check for HTTP
+        open an httpx2.Client with timeout and optional proxy, check for HTTP
         errors with detailed messages, reject non-JSON gateway pages, parse
         the response, and validate the payload is a dict.
 
@@ -209,26 +209,26 @@ class TranscriptionClient:
         return self._ParseJsonResponse(url, response)
 
     def _PostRequest(self, url : str, *, headers : dict|None = None,
-                     json_body : dict|None = None, files : dict|None = None) -> httpx.Response:
+                     json_body : dict|None = None, files : dict|None = None) -> httpx2.Response:
         """
         Execute the HTTP POST, wrapping connection errors in SubtitleError.
 
-        Returns the raw httpx.Response for callers that need to inspect it
+        Returns the raw httpx2.Response for callers that need to inspect it
         before JSON parsing (e.g. provider-specific status-code checks).
         """
-        # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading httpx through the transcription client.
-        import httpx
+        # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the transcription client.
+        import httpx2
 
         proxy = self.proxy_url
         try:
-            with httpx.Client(timeout=self.request_timeout, proxy=proxy) as client:
+            with httpx2.Client(timeout=self.request_timeout, proxy=proxy) as client:
                 if json_body is not None:
                     return client.post(url, headers=headers or {}, json=json_body)
                 return client.post(url, headers=headers or {}, files=files or {})
         except Exception as e:
             raise SubtitleError(_("Transcription request failed: {}").format(str(e)), error=e)
 
-    def _ParseJsonResponse(self, url : str, response : httpx.Response) -> dict:
+    def _ParseJsonResponse(self, url : str, response : httpx2.Response) -> dict:
         """
         Validate an HTTP response and parse its JSON body into a dict.
 

@@ -40,7 +40,9 @@ MANAGE_USAGE_URL = "https://chatgpt.com/settings/usage"
 DYNAMIC_CLIENT_ID = "dynamic_agent_client"
 CALLBACK_PATH = "/auth/callback"
 PLAN_USAGE_SCOPE = "chatgpt.tokens.use.direct"
-SCOPES = f"openid profile email offline_access resource.invoke {PLAN_USAGE_SCOPE}"
+# openid supplies the ID token that validates the sign-in.
+# The profile and email scopes are not requested, because the user's identity is not needed.
+SCOPES = f"openid offline_access resource.invoke {PLAN_USAGE_SCOPE}"
 
 # By default, refresh this many seconds before the access token expires
 REFRESH_MARGIN = 120.0
@@ -107,7 +109,6 @@ class ChatGPTCredentials:
     id_token : str
     expires_at : float
     scope : str
-    email : str|None = None
 
     def ToDict(self) -> dict[str, Any]:
         return {
@@ -116,7 +117,6 @@ class ChatGPTCredentials:
             'id_token': self.id_token,
             'expires_at': self.expires_at,
             'scope': self.scope,
-            'email': self.email,
         }
 
     @classmethod
@@ -127,7 +127,6 @@ class ChatGPTCredentials:
             id_token=str(data.get('id_token', '')),
             expires_at=float(data.get('expires_at', 0.0)),
             scope=str(data.get('scope', '')),
-            email=data.get('email'),
         )
 
 
@@ -204,12 +203,6 @@ class ChatGPTAuth:
     def is_signed_in(self) -> bool:
         credentials = self.credentials
         return credentials is not None and bool(credentials.refresh_token)
-
-    @property
-    def account(self) -> str|None:
-        """The email address of the signed-in account, for display."""
-        credentials = self.credentials
-        return credentials.email if credentials else None
 
     @property
     def welcome_shown(self) -> bool:
@@ -335,7 +328,7 @@ class ChatGPTAuth:
         if PLAN_USAGE_SCOPE not in scope.split():
             raise ChatGPTAuthError(_("ChatGPT plan usage was not granted for this account"))
 
-        credentials = self._credentials_from_response(response, id_token=id_token, scope=scope, email=claims.get('email'))
+        credentials = self._credentials_from_response(response, id_token=id_token, scope=scope)
         self._save_credentials(credentials)
         return credentials
 
@@ -414,13 +407,12 @@ class ChatGPTAuth:
         refreshed = self._credentials_from_response(response,
             id_token=str(response.get('id_token') or credentials.id_token),
             scope=str(response.get('scope') or credentials.scope),
-            email=credentials.email,
             refresh_token=credentials.refresh_token)
 
         self._save_credentials(refreshed)
         return refreshed
 
-    def _credentials_from_response(self, response : dict[str, Any], id_token : str, scope : str, email : Any, refresh_token : str|None = None) -> ChatGPTCredentials:
+    def _credentials_from_response(self, response : dict[str, Any], id_token : str, scope : str, refresh_token : str|None = None) -> ChatGPTCredentials:
         """Build credentials from a token response, keeping the old refresh token if no replacement was issued."""
         access_token = str(response.get('access_token') or '')
         if not access_token:
@@ -438,7 +430,6 @@ class ChatGPTAuth:
             id_token=id_token,
             expires_at=time.time() + expires_in,
             scope=scope,
-            email=str(email) if email else None,
         )
 
     def _validate_id_token(self, claims : dict[str, Any], client_id : str, nonce : str) -> None:

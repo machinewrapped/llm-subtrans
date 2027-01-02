@@ -3,7 +3,7 @@ import logging
 import os
 from typing import TypeVar
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.Localization import _
 from PySubtrans.Options import env_float
@@ -194,7 +194,7 @@ class OpenRouterTranscriptionProvider(TranscriptionProvider):
 
         proxy = self.settings.get_str('proxy')
         try:
-            with httpx.Client(timeout=20, proxy=proxy) as client:
+            with httpx2.Client(timeout=20, proxy=proxy) as client:
                 response = client.get(f"{address}/models?output_modalities=transcription", headers=headers)
         except Exception:
             return []

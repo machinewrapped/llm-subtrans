@@ -10,7 +10,7 @@ import wave
 from datetime import timedelta
 from unittest.mock import patch
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.Speech import EndsSentence, EstimateSpeechSeconds, ParseAbbreviations, SentenceEnds, SentenceRanges
 from PySubtrans.Helpers.TestCases import LoggedTestCase
@@ -2274,9 +2274,9 @@ class TestTranscriptionRetry(LoggedTestCase):
     """Verify base-class 429 retry in _PostRequestWithRetry / _PostJson."""
 
     def _make_response(self, status_code : int, body : str = '{}',
-                       headers : dict|None = None) -> httpx.Response:
-        """Build a minimal httpx.Response with the given status and body."""
-        response = httpx.Response(status_code, text=body,
+                       headers : dict|None = None) -> httpx2.Response:
+        """Build a minimal httpx2.Response with the given status and body."""
+        response = httpx2.Response(status_code, text=body,
                                   headers=headers or {})
         return response
 
@@ -2400,14 +2400,14 @@ class TestTranscriptionRetry(LoggedTestCase):
 
 
 class TestTranscriptionProxySetting(LoggedTestCase):
-    """A blank proxy must mean "no proxy" - httpx rejects an empty proxy URL with an obscure error."""
+    """A blank proxy must mean "no proxy" - httpx2 rejects an empty proxy URL with an obscure error."""
 
     def _post_proxy_kwarg(self, proxy : str) -> str|None:
-        """POST once and return the proxy httpx.Client was constructed with."""
+        """POST once and return the proxy httpx2.Client was constructed with."""
         client = FakeTranscriptionClient(SettingsType({'proxy': proxy}))
-        response = httpx.Response(200, text='{}')
+        response = httpx2.Response(200, text='{}')
 
-        with patch('httpx.Client') as mock_client_class:
+        with patch('httpx2.Client') as mock_client_class:
             mock_client_class.return_value.__enter__.return_value.post.return_value = response
             client._PostRequest("http://test/api", json_body={'a': 1})
 
@@ -2417,10 +2417,10 @@ class TestTranscriptionProxySetting(LoggedTestCase):
         """An empty or whitespace-only proxy setting is treated as unset."""
         for proxy in ["", "   "]:
             with self.subTest(proxy=proxy):
-                self.assertLoggedIsNone("no proxy passed to httpx", self._post_proxy_kwarg(proxy), input_value=proxy)
+                self.assertLoggedIsNone("no proxy passed to httpx2", self._post_proxy_kwarg(proxy), input_value=proxy)
 
     def test_configured_proxy_is_passed_to_httpx(self) -> None:
-        """A configured proxy still reaches httpx."""
+        """A configured proxy still reaches httpx2."""
         self.assertLoggedEqual("proxy passed through", "http://localhost:8080",
                                self._post_proxy_kwarg("http://localhost:8080"))
 

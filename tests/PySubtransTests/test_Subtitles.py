@@ -166,6 +166,10 @@ class SubtitleProcessorTests(LoggedTestCase):
     example_line_14 = "2\n00:00:11,800 --> 00:00:12,100\nsecond part"
     example_line_15 = "12\n00:27:25,910 --> 00:27:27,000\n- 啊！\n- Ah!"
     example_line_16 = "13\n00:27:28,000 --> 00:27:30,000\n- Um.\n- I'm here.\n- Where?"
+    example_line_17 = "1\n00:00:01,000 --> 00:00:02,000\nYes."
+    example_line_18 = "2\n00:00:02,000 --> 00:00:02,400\nNo."
+    example_line_19 = "3\n00:00:02,400 --> 00:00:02,800\n- Maybe."
+    example_line_20 = "2\n00:00:02,000 --> 00:00:02,400\n"
 
     preprocess_cases = [
         ([example_line_1, example_line_2], {}, [example_line_1, example_line_2]),  # No changes
@@ -212,7 +216,13 @@ class SubtitleProcessorTests(LoggedTestCase):
             [
                 "1\n00:00:10,000 --> 00:00:11,000\nFirst part",
                 "2\n00:00:11,800 --> 00:00:12,100\nsecond part"
-            ])
+            ]),
+        # Each turn gets one dialog marker, however many brief lines are merged
+        ([example_line_17, example_line_18, example_line_19], { "merge_line_duration": 0.5, "max_gap_for_merge": 0.5 },
+            [ "1\n00:00:01,000 --> 00:00:02,800\n- Yes.\n- No.\n- Maybe." ]),
+        # A brief line without text adds nothing to its predecessor
+        ([example_line_17, example_line_20], { "merge_line_duration": 0.5, "max_gap_for_merge": 0.5 },
+            [ example_line_17 ])
     ]
 
     def test_Preprocess(self):

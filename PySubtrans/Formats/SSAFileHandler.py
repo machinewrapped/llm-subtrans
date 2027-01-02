@@ -65,7 +65,7 @@ class SSAFileHandler(SubtitleFileHandler):
             subs: pysubs2.SSAFile = pysubs2.SSAFile.load(path, encoding=default_encoding, format_=format_hint)
             return self._parse_subs(subs)
         except UnicodeDecodeError:
-            subs: pysubs2.SSAFile = pysubs2.SSAFile.load(path, encoding=fallback_encoding, format_=format_hint, newline='')
+            subs: pysubs2.SSAFile = pysubs2.SSAFile.load(path, encoding=fallback_encoding, format_=format_hint)
             return self._parse_subs(subs)
         except Exception as e:
             raise e if isinstance(e, SubtitleParseError) else SubtitleParseError(_("Failed to parse subtitles: {}" ).format(str(e)), e)

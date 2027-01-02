@@ -138,7 +138,7 @@ When using an API key, select **OpenAI** in **Provider Settings** and enter the 
 
 ## Gateways
 
-Choose a gateway in **Provider Settings** to translate a subtitle file in the GUI, just as you would with a direct model provider.
+The GUI offers OpenRouter by default. To use another gateway, enable it on the **Gateways** tab of **Settings**. Then choose it in **Provider Settings** to translate a subtitle file, just as you would with a direct model provider.
 
 On the command line, `llm-subtrans` uses OpenRouter by default. To use another gateway, pass its **Provider name** to `--gateway`, as shown below. Quote names containing spaces.
 
@@ -219,6 +219,26 @@ llm-subtrans --gateway "DemonRoute" --model "openai/gpt-oss-120b" -l Spanish inp
 | [Model ID](https://demonroute.com/models) | `DEMONROUTE_MODEL` |
 | Streaming (`True` or `False`) | `DEMONROUTE_STREAM_RESPONSES` |
 | Server override | `DEMONROUTE_SERVER_ADDRESS` |
+
+### Hopscotch
+
+**Provider name** `Hopscotch`
+
+[Terms](https://hopscotchlabs.ai/terms) · [Privacy policy](https://hopscotchlabs.ai/privacy)
+
+Model IDs are `provider/model`, as listed by the catalogue (e.g. `z-ai/glm-5.3`). Only chat models are offered. Some models only accept a request with a maximum output length, so set `HOPSCOTCH_MAX_TOKENS` if a model asks for `max_tokens`. See the [Hopscotch documentation](https://docs.hopscotchlabs.ai/integrations/overview).
+
+```sh
+llm-subtrans --gateway "Hopscotch" --model "z-ai/glm-5.3" -l Spanish input.srt
+```
+
+| Setting | Environment variable |
+| --- | --- |
+| [API key](https://platform.hopscotchlabs.ai/keys) | `HOPSCOTCH_API_KEY` |
+| [Model ID](https://hopscotchlabs.ai/models) | `HOPSCOTCH_MODEL` |
+| Streaming (`True` or `False`) | `HOPSCOTCH_STREAM_RESPONSES` |
+| Maximum output tokens | `HOPSCOTCH_MAX_TOKENS` |
+| Server override | `HOPSCOTCH_SERVER_ADDRESS` |
 
 ### Impact Relay
 

@@ -283,18 +283,53 @@ class TestSubtitleBuilder(LoggedTestCase):
                 1,
             )
 
-    def test_long_scene_with_equal_gaps(self):
-        """Test splitting a scene long enough to exceed the recursion limit of a recursive split."""
-        line_count = 2400
-        builder = SubtitleBuilder(max_batch_size=100, min_batch_size=2)
+    def test_equal_gaps_split_evenly(self):
+        """Test that evenly spaced lines are divided into the fewest batches, with similar sizes."""
+        cases = [
+            (110, [55, 55]),
+            (250, [83, 83, 84]),
+            (2400, [100] * 24),
+        ]
+
+        # Lines with a pause between them, lines that touch and lines that overlap
+        for duration in (1.0, 2.0, 2.5):
+            for line_count, expected_sizes in cases:
+                with self.subTest(duration=duration, line_count=line_count):
+                    builder = SubtitleBuilder(max_batch_size=100, min_batch_size=10)
+                    for i in range(line_count):
+                        builder.BuildLine(timedelta(seconds=i * 2), timedelta(seconds=i * 2 + duration), f"Line {i + 1}")
+
+                    batches = builder.Build().scenes[0].batches
+                    self.assertLoggedEqual("batch sizes", expected_sizes, [len(batch.originals) for batch in batches])
+
+    def test_longest_gap_takes_priority_over_even_batches(self):
+        """Test that a slightly longer gap is chosen even if it leaves uneven batches."""
+        builder = SubtitleBuilder(max_batch_size=100, min_batch_size=10)
+        for i in range(110):
+            # The gap before the 21st line is a millisecond longer than the rest
+            offset = timedelta(milliseconds=1 if i >= 20 else 0)
+            start = timedelta(seconds=i * 2) + offset
+            builder.BuildLine(start, start + timedelta(seconds=1), f"Line {i + 1}")
+
+        batches = builder.Build().scenes[0].batches
+        self.assertLoggedEqual("batch sizes", [20, 90], [len(batch.originals) for batch in batches])
+
+    def test_long_scene_with_many_splits(self):
+        """Test splitting a scene that would exceed the recursion limit of a recursive split."""
+        line_count = 1200
+        builder = SubtitleBuilder(max_batch_size=100, min_batch_size=1)
+
+        # Each gap is shorter than the one before, so every split only removes the first line
+        start = timedelta(seconds=0)
         for i in range(line_count):
-            builder.BuildLine(timedelta(seconds=i * 2), timedelta(seconds=i * 2 + 1), f"Line {i + 1}")
+            end = start + timedelta(seconds=1)
+            builder.BuildLine(start, end, f"Line {i + 1}")
+            start = end + timedelta(milliseconds=line_count - i)
 
         subtitles = builder.Build()
         batches = subtitles.scenes[0].batches
 
-        # Equal gaps split at the first allowed index, so batches have min_batch_size lines until the rest fits
-        expected_sizes = [2] * 1150 + [100]
+        expected_sizes = [1] * 1100 + [100]
         self.assertLoggedEqual("batch sizes", expected_sizes, [len(batch.originals) for batch in batches])
 
         line_numbers = [line.number for batch in batches for line in batch.originals]

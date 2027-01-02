@@ -2,7 +2,7 @@ import json
 from typing import Any
 from unittest.mock import MagicMock, patch
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Helpers.Tests import log_input_expected_error, skip_if_debugger_attached
@@ -41,7 +41,7 @@ def _create_test_request(streaming : bool = False) -> TranslationRequest:
 
 
 def _mock_response(status_code : int, body : str = "") -> MagicMock:
-    """Create a mock httpx.Response with the given status code."""
+    """Create a mock httpx2.Response with the given status code."""
     response = MagicMock()
     response.status_code = status_code
     response.is_error = status_code >= 400
@@ -67,7 +67,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(ClientResponseError) as ctx:
                 client._make_request(_create_test_request(), temperature=0.0)
 
@@ -83,7 +83,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(ClientResponseError):
                 client._make_request(_create_test_request(), temperature=0.0)
 
@@ -98,7 +98,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertLogs(level='WARNING'):
                 with self.assertRaises(TranslationImpossibleError):
                     client._make_request(_create_test_request(), temperature=0.0)
@@ -117,7 +117,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client.stream.return_value.__enter__ = MagicMock(return_value=mock_resp)
         mock_httpx_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(ClientResponseError) as ctx:
                 client._make_request(_create_test_request(streaming=True), temperature=0.0)
 
@@ -134,7 +134,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client.stream.return_value.__enter__ = MagicMock(return_value=mock_resp)
         mock_httpx_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertLogs(level='WARNING'):
                 with self.assertRaises(TranslationImpossibleError):
                     client._make_request(_create_test_request(streaming=True), temperature=0.0)
@@ -153,7 +153,7 @@ class TestCustomClientErrorHandling(LoggedTestCase):
         mock_httpx_client.stream.return_value.__enter__ = MagicMock(return_value=mock_resp)
         mock_httpx_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertLogs(level='WARNING'):
                 try:
                     client._make_request(_create_test_request(streaming=True), temperature=0.0)
@@ -174,7 +174,7 @@ class TestCustomClientFailureReporting(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.side_effect = RuntimeError("connection object is corrupt")
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(TranslationImpossibleError) as ctx:
                 client._make_request(_create_test_request(), temperature=0.0)
 
@@ -187,17 +187,17 @@ class TestCustomClientFailureReporting(LoggedTestCase):
         """A streaming connection failure retains the transport error that caused it."""
         client = CustomClient(_create_test_settings(streaming=True))
         mock_resp = _mock_response(200, "")
-        mock_resp.iter_lines.side_effect = httpx.ReadTimeout("stream timed out")
+        mock_resp.iter_lines.side_effect = httpx2.ReadTimeout("stream timed out")
 
         mock_httpx_client = MagicMock()
         mock_httpx_client.stream.return_value.__enter__ = MagicMock(return_value=mock_resp)
         mock_httpx_client.stream.return_value.__exit__ = MagicMock(return_value=False)
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(TranslationImpossibleError) as ctx:
                 client._make_request(_create_test_request(streaming=True), temperature=0.0)
 
-        self.assertLoggedIsInstance("transport error retained", ctx.exception.error, httpx.ReadTimeout)
+        self.assertLoggedIsInstance("transport error retained", ctx.exception.error, httpx2.ReadTimeout)
 
     @skip_if_debugger_attached
     def test_non_json_response_reports_the_body(self) -> None:
@@ -209,7 +209,7 @@ class TestCustomClientFailureReporting(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(TranslationResponseError) as ctx:
                 client._make_request(_create_test_request(), temperature=0.0)
 
@@ -224,7 +224,7 @@ class TestCustomClientFailureReporting(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertLogs(level='WARNING'):
                 with self.assertRaises(TranslationImpossibleError) as ctx:
                     client._make_request(_create_test_request(), temperature=0.0)
@@ -259,7 +259,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             result = client._make_request(_create_test_request(), temperature=0.0)
 
         self.assertLoggedIsNotNone("result", result)
@@ -276,7 +276,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             result = client._make_request(_create_test_request(), temperature=0.0)
 
         self.assertLoggedIsNotNone("result", result)
@@ -292,7 +292,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             result = client._make_request(_create_test_request(), temperature=0.0)
 
         self.assertLoggedIsNotNone("result", result)
@@ -309,7 +309,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             result = client._make_request(_create_test_request(), temperature=0.0)
 
         self.assertLoggedIsNotNone("result", result)
@@ -326,7 +326,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             result = client._make_request(_create_test_request(), temperature=0.0)
 
         self.assertLoggedIsNotNone("result", result)
@@ -343,7 +343,7 @@ class TestCustomClientProcessApiResponse(LoggedTestCase):
         mock_httpx_client = MagicMock()
         mock_httpx_client.post.return_value = mock_resp
 
-        with patch('httpx.Client', return_value=mock_httpx_client):
+        with patch('httpx2.Client', return_value=mock_httpx_client):
             with self.assertRaises(TranslationResponseError) as ctx:
                 client._make_request(_create_test_request(), temperature=0.0)
 

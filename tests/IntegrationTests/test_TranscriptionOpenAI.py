@@ -141,7 +141,7 @@ class TestOpenAITranscription(LoggedTestCase):
                 provider = self._provider(model)
                 client = provider.GetTranscriptionClient(SettingsType())
 
-                with patch('httpx.Client') as mock_client:
+                with patch('httpx2.Client') as mock_client:
                     post = mock_client.return_value.__enter__.return_value.post
                     mock_response = Mock()
                     mock_response.is_error = False
@@ -159,7 +159,7 @@ class TestOpenAITranscription(LoggedTestCase):
         provider = self._provider("gpt-4o-transcribe-diarize")
         client = provider.GetTranscriptionClient(SettingsType())
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             mock_response = Mock()
             mock_response.is_error = False
@@ -180,7 +180,7 @@ class TestOpenAITranscription(LoggedTestCase):
         provider = self._provider("whisper-1")
         client = provider.GetTranscriptionClient(SettingsType())
 
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             mock_response = Mock()
             mock_response.is_error = False

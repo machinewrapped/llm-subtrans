@@ -4,9 +4,10 @@ import json
 import logging
 import time
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
-    import httpx
+    import httpx2
 
 from PySubtrans.Helpers import DescribeError, FormatMessages
 from PySubtrans.Helpers.Parse import ParseErrorMessageFromText, TryParseNonNegative
@@ -25,7 +26,7 @@ class CustomClient(TranslationClient):
     """
     def __init__(self, settings : SettingsType):
         super().__init__(settings)
-        self.client: httpx.Client|None = None
+        self.client: httpx2.Client|None = None
         self.headers: dict[str, str] = {'Content-Type': 'application/json'}
         self._add_additional_headers(settings)
 
@@ -33,7 +34,7 @@ class CustomClient(TranslationClient):
             self.headers['Authorization'] = f"Bearer {self.api_key}"
 
         self._emit_info(_("Translating with server at {server_address}{endpoint}").format(
-            server_address=self.server_address, endpoint=self.endpoint
+            server_address=self.base_url, endpoint=self.endpoint
         ))
 
         if self.proxy_url:
@@ -49,6 +50,28 @@ class CustomClient(TranslationClient):
     @property
     def endpoint(self) -> str|None:
         return self.settings.get_str_or_none('endpoint')
+
+    @property
+    def base_url(self) -> str|None:
+        """
+        The server address that requests are sent to.
+        Servers often give their address with the API version included, e.g. http://localhost:8000/v1.
+        If the endpoint starts with the same path segment, it is dropped from the address so requests do not go to /v1/v1/...
+        The address ends with a slash only if the endpoint does not start with one, so the two can be joined directly.
+        """
+        server_address = self.server_address
+        endpoint = self.endpoint
+        if not server_address or not endpoint:
+            return server_address
+
+        first_segment = endpoint.strip().lstrip('/').split('/', 1)[0]
+        address = server_address.strip().rstrip('/')
+        address_path = urlsplit(address).path
+
+        if first_segment and address_path.endswith(f"/{first_segment}"):
+            address = address[:-len(first_segment) - 1]
+
+        return address if endpoint.startswith('/') else f"{address}/"
 
     @property
     def proxy_url(self) -> str|None:
@@ -113,8 +136,8 @@ class CustomClient(TranslationClient):
         """
         Make a request to the server to provide a translation
         """
-        # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading httpx through the shared translation client.
-        import httpx
+        # Sanctioned lazy import: the startup profile attributed about 1.25 seconds to loading the HTTP client library (httpx at the time) through the shared translation client.
+        import httpx2
 
         last_error : Exception|None = None
 
@@ -126,11 +149,12 @@ class CustomClient(TranslationClient):
                 request_body = self._generate_request_body(request, temperature)
                 logging.debug(f"Request Body:\n{request_body}")
 
-                if self.server_address is None or self.endpoint is None:
+                base_url = self.base_url
+                if base_url is None or self.endpoint is None:
                     raise TranslationImpossibleError(_("Server address or endpoint is not set"))
 
-                self.client = httpx.Client(
-                    base_url=self.server_address,
+                self.client = httpx2.Client(
+                    base_url=base_url,
                     follow_redirects=True,
                     timeout=self.timeout,
                     headers=self.headers,
@@ -152,21 +176,21 @@ class CustomClient(TranslationClient):
             except TranslationResponseError:
                 raise
 
-            except httpx.ConnectError as e:
+            except httpx2.ConnectError as e:
                 last_error = e
                 if not self.aborted:
                     self._emit_error(_("Failed to connect to server at {server_address}{endpoint}: {error}").format(
-                        server_address=self.server_address, endpoint=self.endpoint, error=e
+                        server_address=self.base_url, endpoint=self.endpoint, error=e
                     ))
 
-            except httpx.NetworkError as e:
+            except httpx2.NetworkError as e:
                 last_error = e
                 if not self.aborted:
                     self._emit_error(_("Network error communicating with server: {error}").format(
                         error=e
                     ))
 
-            except httpx.TimeoutException as e:
+            except httpx2.TimeoutException as e:
                 # Covers connect, read, write and pool timeouts, all of which may succeed on retry
                 last_error = e
                 if not self.aborted:
@@ -202,7 +226,7 @@ class CustomClient(TranslationClient):
         assert self.client is not None
         assert self.endpoint is not None
 
-        result : httpx.Response = self.client.post(self.endpoint, json=request_body)
+        result : httpx2.Response = self.client.post(self.endpoint, json=request_body)
 
         if self.aborted:
             return None
@@ -224,7 +248,7 @@ class CustomClient(TranslationClient):
         content = self._decode_response_body(result)
         return self._process_api_response(content, result)
 
-    def _decode_response_body(self, result : httpx.Response) -> dict[str, Any]:
+    def _decode_response_body(self, result : httpx2.Response) -> dict[str, Any]:
         """
         Decode a JSON response body, reporting the body itself when it cannot be decoded.
 
@@ -255,9 +279,9 @@ class CustomClient(TranslationClient):
 
     def _handle_streaming_request(self, request: TranslationRequest, request_body: dict[str, Any]) -> dict[str, Any]|None:
         """Handle streaming HTTP request using Server-Sent Events"""
-        # Sanctioned lazy import: httpx is not imported at module scope (see _make_request),
+        # Sanctioned lazy import: httpx2 is not imported at module scope (see _make_request),
         # but the exception types below are evaluated when a streaming error occurs
-        import httpx
+        import httpx2
 
         assert self.client is not None
         assert self.endpoint is not None
@@ -311,7 +335,7 @@ class CustomClient(TranslationClient):
 
                         self._process_streaming_chunk(request, chunk_data, accumulated_response)
 
-            except (ConnectionError, httpx.TransportError) as e:
+            except (ConnectionError, httpx2.TransportError) as e:
                 # TransportError covers protocol errors and timeouts: providers that
                 # close a stream abruptly should not discard the chunks already received
                 if chunks_processed == 0:
@@ -416,7 +440,7 @@ class CustomClient(TranslationClient):
             accumulated_response['finish_reason'] = finish_reason
             accumulated_response['text'] = request.accumulated_text or accumulated_response.get('reasoning') or ''
 
-    def _process_api_response(self, content: dict[str, Any], result: httpx.Response) -> dict[str, Any]:
+    def _process_api_response(self, content: dict[str, Any], result: httpx2.Response) -> dict[str, Any]:
         """Process standard API response content"""
         response = {}
 
@@ -457,7 +481,7 @@ class CustomClient(TranslationClient):
 
         return response
 
-    def _describe_response_error(self, result : httpx.Response) -> str:
+    def _describe_response_error(self, result : httpx2.Response) -> str:
         """
         Prefer the provider's own error message from the response body, falling back to the raw body.
         """

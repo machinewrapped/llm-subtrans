@@ -83,7 +83,7 @@ class TestElevenLabsClient(LoggedTestCase):
 
     def _post(self, client : ElevenLabsTranscriptionClient, reply : str):
         """Transcribe fake audio against a mocked endpoint, returning the result and the post mock."""
-        with patch('httpx.Client') as mock_client:
+        with patch('httpx2.Client') as mock_client:
             post = mock_client.return_value.__enter__.return_value.post
             post.return_value.status_code = 200
             post.return_value.is_error = False

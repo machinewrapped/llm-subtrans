@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
+import time
 import unittest
+from typing import Any
+from unittest.mock import MagicMock, patch
 
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Helpers.Tests import log_input_expected_error, skip_if_debugger_attached
@@ -18,6 +21,8 @@ if _openai_available:
         ResponseReasoningItem
     )
     from openai.types.responses.response_usage import ResponseUsage
+    import openai
+    from PySubtrans.Providers.Clients.AzureOpenAIClient import AzureOpenAIClient
     from PySubtrans.Providers.Clients.OpenAIReasoningClient import OpenAIReasoningClient
 
 
@@ -192,3 +197,133 @@ class OpenAIReasoningClientTests(LoggedTestCase):
         )
         with self.assertRaises(TranslationResponseError):
             self.client._extract_text_content(response)
+
+
+def _rate_limit_error(headers : dict[str, str], code : str|None = None) -> openai.RateLimitError:
+    """
+    Build a 429 error for the client to handle.
+    The response is a mock because the SDK may be built on httpx or its httpx2 fork, and only the headers are read.
+    """
+    response = MagicMock()
+    response.status_code = 429
+    response.headers = headers
+    body = {'message': 'rate limited', 'code': code} if code else None
+    return openai.RateLimitError('rate limited', response=response, body=body)
+
+
+@unittest.skipUnless(_openai_available, "openai package is not installed")
+class OpenAIRateLimitRetryTests(LoggedTestCase):
+    """429 handling in OpenAIClient._try_send_messages and AzureOpenAIClient._send_messages."""
+
+    def _patch(self, target : object, attribute : str, **kwargs : Any) -> MagicMock:
+        """Patch an attribute for the duration of the test and return the mock."""
+        patcher = patch.object(target, attribute, **kwargs)
+        mock = patcher.start()
+        self.addCleanup(patcher.stop)
+        return mock
+
+    def _openai_client(self, side_effect : Any, max_retries : int = 2) -> tuple[OpenAIReasoningClient, MagicMock]:
+        """Create an OpenAI client whose requests produce side_effect, and return it with the send mock."""
+        client = OpenAIReasoningClient(SettingsType({
+            'api_key': 'sk-test', 'instructions': 'Translate.', 'model': 'gpt-5-mini', 'max_retries': max_retries, 'backoff_time': 5.0
+        }))
+        self._patch(client, '_create_client')
+        send = self._patch(client, '_send_messages', side_effect=side_effect)
+        return client, send
+
+    def _azure_client(self, error : Exception, max_retries : int = 2) -> tuple[AzureOpenAIClient, MagicMock]:
+        """Create an Azure client whose requests raise error, and return it with the create mock."""
+        client = AzureOpenAIClient(SettingsType({
+            'api_key': 'k', 'instructions': 'Translate.', 'api_base': 'https://x.openai.azure.com', 'api_version': '2024-02-01',
+            'deployment_name': 'd', 'max_retries': max_retries, 'backoff_time': 5.0
+        }))
+        sdk_client = MagicMock()
+        sdk_client.chat.completions.create.side_effect = error
+        client.client = sdk_client
+        return client, sdk_client.chat.completions.create
+
+    @skip_if_debugger_attached
+    def test_hour_long_retry_after_is_not_slept(self) -> None:
+        """A Retry-After of 3600 must fail clearly rather than block for an hour."""
+        client, _send = self._openai_client(_rate_limit_error({'Retry-After': '3600'}))
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertRaises(TranslationImpossibleError):
+            client._try_send_messages(MagicMock(), 0.0)
+
+        self.assertLoggedEqual('sleep calls', 0, sleep.call_count)
+
+    def test_rate_limit_without_headers_backs_off_and_retries(self) -> None:
+        """A bare 429 from an OpenAI-compatible server is a burst limit, not an exhausted quota."""
+        client, _send = self._openai_client([_rate_limit_error({}), {'text': 'ok'}])
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertLogs(level='WARNING'):
+            result = client._try_send_messages(MagicMock(), 0.0)
+
+        self.assertLoggedEqual('result', {'text': 'ok'}, result)
+        self.assertLoggedEqual('slept seconds', [5.0], [c.args[0] for c in sleep.call_args_list])
+
+    @skip_if_debugger_attached
+    def test_rate_limit_without_headers_respects_retry_budget(self) -> None:
+        """Repeated bare 429s stop after max_retries instead of retrying forever."""
+        client, send = self._openai_client(_rate_limit_error({}), max_retries=2)
+        self._patch(time, 'sleep')
+
+        with self.assertLogs(level='WARNING'), self.assertRaises(TranslationImpossibleError):
+            client._try_send_messages(MagicMock(), 0.0)
+
+        self.assertLoggedEqual('attempts', 3, send.call_count)
+
+    @skip_if_debugger_attached
+    def test_insufficient_quota_with_retry_after_is_not_retried(self) -> None:
+        """insufficient_quota is an exhausted account even when a Retry-After header is present."""
+        client, send = self._openai_client(_rate_limit_error({'Retry-After': '20'}, code='insufficient_quota'))
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertRaises(TranslationImpossibleError):
+            client._try_send_messages(MagicMock(), 0.0)
+
+        self.assertLoggedEqual('attempts', 1, send.call_count)
+        self.assertLoggedEqual('sleep calls', 0, sleep.call_count)
+
+    @skip_if_debugger_attached
+    def test_azure_hour_long_retry_after_is_not_slept(self) -> None:
+        client, _create = self._azure_client(_rate_limit_error({'x-ratelimit-reset-requests': '1h'}))
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertRaises(TranslationImpossibleError):
+            client._send_messages([{'role': 'user', 'content': 'hi'}], 0.0)
+
+        self.assertLoggedEqual('sleep calls', 0, sleep.call_count)
+
+    @skip_if_debugger_attached
+    def test_azure_header_retries_respect_max_retries(self) -> None:
+        """Header-driven waits on Azure count against the retry budget."""
+        client, create = self._azure_client(_rate_limit_error({'Retry-After': '2'}), max_retries=2)
+        self._patch(time, 'sleep')
+
+        with self.assertLogs(level='WARNING'), self.assertRaises(TranslationImpossibleError):
+            client._send_messages([{'role': 'user', 'content': 'hi'}], 0.0)
+
+        self.assertLoggedEqual('attempts', 3, create.call_count)
+
+    @skip_if_debugger_attached
+    def test_azure_rate_limit_without_headers_backs_off(self) -> None:
+        client, _create = self._azure_client(_rate_limit_error({}), max_retries=2)
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertLogs(level='WARNING'), self.assertRaises(TranslationImpossibleError):
+            client._send_messages([{'role': 'user', 'content': 'hi'}], 0.0)
+
+        self.assertLoggedEqual('slept seconds', [5.0, 10.0], [c.args[0] for c in sleep.call_args_list])
+
+    @skip_if_debugger_attached
+    def test_azure_insufficient_quota_is_not_retried(self) -> None:
+        client, _create = self._azure_client(_rate_limit_error({'Retry-After': '20'}, code='insufficient_quota'))
+        sleep = self._patch(time, 'sleep')
+
+        with self.assertRaises(TranslationImpossibleError):
+            client._send_messages([{'role': 'user', 'content': 'hi'}], 0.0)
+
+        self.assertLoggedEqual('sleep calls', 0, sleep.call_count)

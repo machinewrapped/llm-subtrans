@@ -14,6 +14,13 @@ from PySubtrans.SettingsType import SettingsType
 class TestProviderModelIds(LoggedTestCase):
     """A failed model lookup must not stop a translation client being created."""
 
+    def test_openrouter_prefers_requested_family(self) -> None:
+        provider = OpenRouterProvider(SettingsType({'api_key': 'test-key', 'model': 'Shared', 'model_family': 'First', 'use_default_model': False}))
+        provider._cached_models = {'First': {'Shared': 'first/id'}, 'Second': {'Shared': 'second/id'}}
+        with patch.object(OpenRouterProvider, '_populate_model_cache'):
+            client = provider.GetTranslationClient(SettingsType({'instructions': 'Translate.', 'model_family': 'Second'}))
+        self.assertLoggedEqual("request family overrides saved family", 'second/id', client.settings.get_str('model'))
+
     def test_client_creation_survives_a_failed_model_lookup(self) -> None:
         """A lookup failure leaves a saved model ID usable instead of aborting translation."""
         provider = OpenRouterProvider(SettingsType({'api_key': 'test-key', 'model': 'test-model-id'}))

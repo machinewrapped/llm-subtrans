@@ -17,6 +17,7 @@ ATLARA = GatewayDefinition(
     description="""
     <p>Atlara is a local-first, OpenAI-compatible API. One key serves open models (DeepSeek, GLM, Qwen) and Claude, GPT and Gemini, paid from prepaid credits.</p>
     <p>Model IDs are case-sensitive and listed as the catalogue returns them (e.g. DeepSeek-V4.1-Flash, GLM-5.3, qwen/qwen3.8-27b).</p>
+    <p>By default a request may be served by cloud model providers or by another Atlara user's computer. To keep subtitles off other users' computers, turn off "Shared agent network" for the API key at cloud.atlara.ai.</p>
     """,
     # The catalogue reports every model as owned by Atlara and has no type field,
     # so embedding, image, transcription and speech models are excluded by name

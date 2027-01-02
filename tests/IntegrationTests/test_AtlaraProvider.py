@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-import httpx
+import httpx2
 
 from PySubtrans.Helpers.TestCases import LoggedTestCase
 from PySubtrans.Providers.Gateways.Atlara import ATLARA, AtlaraProvider
@@ -24,10 +24,10 @@ class TestAtlaraProvider(LoggedTestCase):
             {'id': ''},
             None,
         ]
-        response = httpx.Response(200, json={'object': 'list', 'data': rows}, request=httpx.Request('GET', 'https://api.atlara.ai/v1/models'))
+        response = httpx2.Response(200, json={'object': 'list', 'data': rows}, request=httpx2.Request('GET', 'https://api.atlara.ai/v1/models'))
         provider = AtlaraProvider(SettingsType({'api_key': 'test-key'}))
 
-        with patch('httpx.Client') as client_class:
+        with patch('httpx2.Client') as client_class:
             client_class.return_value.__enter__.return_value.get.return_value = response
             models = provider.GetAvailableModels()
 

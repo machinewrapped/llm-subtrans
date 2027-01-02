@@ -171,6 +171,8 @@ The default server is `https://global.api-route.com/`. If you set `API_ROUTE_SER
 
 Atlara is a local-first, OpenAI-compatible API: one key serves open models (DeepSeek, GLM, Qwen) and Claude, GPT and Gemini. Enter your API key in **Provider Settings**; the **Model** list shows its chat models. Model IDs are case-sensitive and used as listed, with or without a vendor prefix.
 
+By default, Atlara may serve a request with its cloud model providers or with another Atlara user's computer, and you are not told whose computer it was. To keep your subtitles off other users' computers, turn off **Shared agent network** for your API key on the **API Keys** page at [cloud.atlara.ai](https://cloud.atlara.ai/), or turn off **Other people's machines** for the whole workspace under **Inference > Routing > Advanced settings**.
+
 ```sh
 llm-subtrans --gateway "Atlara" --model "DeepSeek-V4.1-Flash" -l Spanish input.srt
 ```
